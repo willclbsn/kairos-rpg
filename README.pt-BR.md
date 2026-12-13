@@ -10,7 +10,7 @@ Sem frameworks nem bibliotecas externas, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior parte do sistema de combate, com ataques, habilidades, itens e fuga, estão prontos, e a primeira etapa, uma base jogável, está sendo construída.
+Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior parte do sistema de combate, com ataques, habilidades, itens e fuga, estão prontos, e as lutas já podem ser jogadas numa arena de teste. A primeira etapa, uma base jogável, está sendo construída.
 
 ## Como rodar
 
@@ -40,6 +40,16 @@ java -cp out:src kairos.sim.Simulation --fights=1000 --seed=42
 
 No PowerShell do Windows, use `"out;src"` como class path. A mesma semente repete a mesma rodada de lutas; sem `--seed`, uma semente aleatória é escolhida e mostrada.
 
+## Arena de teste
+
+A arena roda uma luta avulsa no terminal, para testar o combate na mão. Você escolhe a classe, o nível, a faixa do equipamento, o inimigo e os itens que leva e luta turno a turno:
+
+```bash
+java -cp out:src kairos.sim.Arena
+```
+
+No PowerShell do Windows, use `"out;src"` como class path. Como a simulação, ela aceita `--seed`, e, como o jogo, `--no-color`.
+
 ## Estrutura do projeto
 
 ```
@@ -49,8 +59,8 @@ src/kairos
 ├── content      classes, habilidades, itens, inimigos e masmorras, como dados
 ├── game         Dice
 ├── i18n         Messages e os arquivos de idioma
-├── sim          simulação de combate
-└── ui           Terminal, Style e os menus
+├── sim          simulação de combate e arena de teste
+└── ui           Terminal, Style, os menus e a tela de combate
 ```
 
 ## Licença
