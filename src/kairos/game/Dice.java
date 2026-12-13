@@ -1,5 +1,6 @@
 package kairos.game;
 
+import java.util.List;
 import java.util.random.RandomGenerator;
 
 public final class Dice {
@@ -16,5 +17,13 @@ public final class Dice {
 
     public double spread(double range) {
         return 1 + (random.nextDouble() * 2 - 1) * range;
+    }
+
+    public int below(int bound) {
+        return random.nextInt(bound);
+    }
+
+    public <T> T pick(List<T> options) {
+        return options.get(below(options.size()));
     }
 }
