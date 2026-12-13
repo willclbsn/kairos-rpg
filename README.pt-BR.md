@@ -10,7 +10,7 @@ Sem frameworks nem bibliotecas externas, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e o núcleo do sistema de combate estão prontos, e a primeira etapa, uma base jogável, está sendo construída.
+Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior parte do sistema de combate, com ataques, habilidades, itens e fuga, estão prontos, e a primeira etapa, uma base jogável, está sendo construída.
 
 ## Como rodar
 
@@ -32,7 +32,7 @@ Os textos do jogo ficam em `src`, por isso a pasta entra no class path. Se o seu
 
 ## Simulação de combate
 
-As regras do combate podem ser testadas sem jogar. A simulação roda centenas de lutas entre cada classe e um conjunto de inimigos e mostra a taxa de vitória, a média de rodadas e a vida que sobra, e é assim que os números são balanceados:
+As regras do combate podem ser testadas sem jogar. Para cada classe, um jogador simulado, que usa habilidades e itens com uma estratégia simples, enfrenta centenas de vezes um conjunto de inimigos e mostra a taxa de vitória, a média de rodadas e, nas vitórias, a vida e a mana que sobram e os itens gastos. A simulação também percorre a primeira masmorra inteira, com três encontros e o chefe em sequência, levando vida, mana e itens de uma luta para a outra. É assim que os números são balanceados:
 
 ```bash
 java -cp out:src kairos.sim.Simulation --fights=1000 --seed=42
@@ -45,8 +45,8 @@ No PowerShell do Windows, use `"out;src"` como class path. A mesma semente repet
 ```
 src/kairos
 ├── Main.java    ponto de montagem da aplicação
-├── combat       ataques, turnos e batalhas
-├── content      classes, equipamentos e inimigos, como dados
+├── combat       ações, turnos e batalhas
+├── content      classes, habilidades, itens, inimigos e masmorras, como dados
 ├── game         Dice
 ├── i18n         Messages e os arquivos de idioma
 ├── sim          simulação de combate

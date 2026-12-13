@@ -10,7 +10,7 @@ No frameworks or external libraries, on purpose.
 
 ## Status
 
-Early development, started in December 2026. The project skeleton and the core of the combat system are in place, and the first stage, a playable base, is being built.
+Early development, started in December 2026. The project skeleton and most of the combat system, with attacks, skills, items and escaping, are in place, and the first stage, a playable base, is being built.
 
 ## How to run
 
@@ -32,7 +32,7 @@ The game texts live in `src`, which is why it is on the class path. If your term
 
 ## Combat simulation
 
-The combat rules can be tested without playing. The simulation runs hundreds of fights between each class and a set of enemies and reports the win rate, the average number of rounds and the health left, which is how the numbers get balanced:
+The combat rules can be tested without playing. For each class, a simulated player, who uses skills and items with a simple strategy, fights a set of enemies hundreds of times and reports the win rate, the average number of rounds and, on wins, the health and mana left and the items used. It also runs the whole first dungeon, three encounters and the boss in a row, carrying health, mana and items from one fight to the next. This is how the numbers get balanced:
 
 ```bash
 java -cp out:src kairos.sim.Simulation --fights=1000 --seed=42
@@ -45,8 +45,8 @@ On Windows PowerShell, use `"out;src"` as the class path. The same seed repeats 
 ```
 src/kairos
 ├── Main.java    composition root
-├── combat       attacks, turns and battles
-├── content      classes, equipment and enemies, as data
+├── combat       actions, turns and battles
+├── content      classes, skills, items, enemies and dungeons, as data
 ├── game         Dice
 ├── i18n         Messages and the language files
 ├── sim          combat simulation
