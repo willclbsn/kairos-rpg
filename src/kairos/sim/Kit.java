@@ -1,0 +1,31 @@
+package kairos.sim;
+
+import kairos.combat.Bag;
+import kairos.content.ItemType;
+
+import java.util.List;
+
+import static kairos.content.ItemType.MEDIUM_HEALTH_POTION;
+import static kairos.content.ItemType.SMALL_HEALTH_POTION;
+import static kairos.content.ItemType.SMALL_MANA_POTION;
+
+public enum Kit {
+    STARTER(SMALL_HEALTH_POTION, SMALL_HEALTH_POTION),
+    DUNGEON(MEDIUM_HEALTH_POTION, SMALL_HEALTH_POTION, SMALL_HEALTH_POTION, SMALL_MANA_POTION, SMALL_MANA_POTION);
+
+    private final List<ItemType> items;
+
+    Kit(ItemType... items) {
+        this.items = List.of(items);
+    }
+
+    public String nameKey() {
+        return "sim.kit." + name().toLowerCase();
+    }
+
+    public Bag bag() {
+        Bag bag = Bag.empty();
+        items.forEach(type -> bag.add(type.item(), 1));
+        return bag;
+    }
+}

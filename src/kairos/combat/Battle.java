@@ -6,12 +6,13 @@ public final class Battle {
 
     private final Side heroes;
     private final Side enemies;
-    private final Attack attack;
+    private final Resolver resolver;
+    private boolean escaped;
 
-    public Battle(Side heroes, Side enemies, Attack attack) {
+    public Battle(Side heroes, Side enemies, Resolver resolver) {
         this.heroes = heroes;
         this.enemies = enemies;
-        this.attack = attack;
+        this.resolver = resolver;
     }
 
     public BattleResult fight() {
@@ -19,23 +20,42 @@ public final class Battle {
         Side first = enemiesFaster ? enemies : heroes;
         Side second = enemiesFaster ? heroes : enemies;
         int rounds = 0;
-        while (!heroes.defeated() && !enemies.defeated() && rounds < MAX_ROUNDS) {
+        while (ongoing() && rounds < MAX_ROUNDS) {
             rounds++;
             phase(first, second);
-            if (!second.defeated()) {
+            if (ongoing()) {
                 phase(second, first);
             }
         }
-        boolean heroesWon = enemies.defeated() && !heroes.defeated();
-        return new BattleResult(heroesWon, rounds, heroes.healthRatio());
+        heroes.resetTp();
+        enemies.resetTp();
+        return new BattleResult(ending(), rounds);
+    }
+
+    private boolean ongoing() {
+        return !escaped && !heroes.defeated() && !enemies.defeated();
     }
 
     private void phase(Side actors, Side targets) {
         Turns turns = new Turns(actors.baseTurns());
-        while (turns.remain() && !actors.defeated() && !targets.defeated()) {
+        while (turns.remain() && ongoing()) {
             Combatant actor = actors.nextActor();
-            Combatant target = targets.weakestTarget();
-            turns.spend(attack.strike(actor, target, actors.packBonus()));
+            Action action = actors.tactic().choose(actor, actors, targets);
+            Outcome outcome = resolver.resolve(action, actor, actors, targets);
+            if (outcome == Outcome.ESCAPED) {
+                escaped = true;
+            }
+            turns.spend(outcome);
         }
+    }
+
+    private Ending ending() {
+        if (escaped) {
+            return Ending.ESCAPE;
+        }
+        if (heroes.defeated()) {
+            return Ending.DEFEAT;
+        }
+        return enemies.defeated() ? Ending.VICTORY : Ending.UNFINISHED;
     }
 }
