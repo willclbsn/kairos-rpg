@@ -24,14 +24,16 @@ public final class Strike {
         return power * attack / (defense + DEFENSE_OFFSET);
     }
 
-    public Outcome hit(Combatant attacker, Combatant target, DamageType type, int power, int packBonus) {
+    public Outcome hit(Combatant attacker, Combatant target, DamageType type, int power, int packBonus, BattleLog log) {
         Profile striker = attacker.profile();
         Profile defender = target.profile();
         if (!dice.chance(hitChance(striker, defender, packBonus))) {
+            log.record(new BattleEvent.Missed(target));
             return Outcome.MISS;
         }
         Affinity affinity = defender.affinities().against(type);
         if (affinity == Affinity.IMMUNE) {
+            log.record(new BattleEvent.Nullified(target));
             return Outcome.NULLIFIED;
         }
         boolean critical = type.physical() && dice.chance(criticalChance(striker));
@@ -40,30 +42,41 @@ public final class Strike {
         if (critical) {
             damage *= CRITICAL_MULTIPLIER;
         }
-        return land(attacker, target, damage * affinity.multiplier(), affinity, critical);
+        return land(attacker, target, damage * affinity.multiplier(), affinity, critical, log);
     }
 
-    public Outcome blast(Combatant user, Combatant target, DamageType type, int damage) {
+    public Outcome blast(Combatant user, Combatant target, DamageType type, int damage, BattleLog log) {
         Affinity affinity = target.profile().affinities().against(type);
         if (affinity == Affinity.IMMUNE) {
+            log.record(new BattleEvent.Nullified(target));
             return Outcome.NULLIFIED;
         }
-        return land(user, target, damage * affinity.multiplier(), affinity, false);
+        return land(user, target, damage * affinity.multiplier(), affinity, false, log);
     }
 
-    private Outcome land(Combatant attacker, Combatant target, double damage, Affinity affinity, boolean critical) {
+    private Outcome land(Combatant attacker, Combatant target, double damage, Affinity affinity, boolean critical, BattleLog log) {
         int amount = Math.max(1, (int) Math.round(damage));
         if (affinity == Affinity.REFLECT) {
             receive(attacker, amount);
+            log.record(new BattleEvent.Reflected(target, attacker, amount));
+            reportFall(attacker, log);
             return Outcome.REFLECTED;
         }
         receive(target, amount);
+        log.record(new BattleEvent.Damaged(target, amount, critical, affinity));
+        reportFall(target, log);
         return critical || affinity == Affinity.WEAK ? Outcome.EXTRA : Outcome.NORMAL;
     }
 
     private void receive(Combatant combatant, int amount) {
         combatant.takeDamage(amount);
         combatant.gainTp(TP_PER_HIT_TAKEN);
+    }
+
+    private void reportFall(Combatant combatant, BattleLog log) {
+        if (!combatant.alive()) {
+            log.record(new BattleEvent.Fell(combatant));
+        }
     }
 
     private int hitChance(Profile striker, Profile defender, int packBonus) {

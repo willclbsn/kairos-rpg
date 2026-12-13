@@ -9,6 +9,14 @@ public final class Turns {
         this.full = baseTurns;
     }
 
+    public int full() {
+        return full;
+    }
+
+    public int blinking() {
+        return blinking;
+    }
+
     public boolean remain() {
         return full + blinking > 0;
     }

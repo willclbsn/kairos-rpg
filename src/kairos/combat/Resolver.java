@@ -18,12 +18,12 @@ public final class Resolver {
         this.strike = new Strike(dice);
     }
 
-    public Outcome resolve(Action action, Combatant actor, Side own, Side foes) {
+    public Outcome resolve(Action action, Combatant actor, Side own, Side foes, BattleLog log) {
         return switch (action) {
-            case Action.Attack attack -> attack(actor, attack.target(), own);
-            case Action.UseSkill use -> useSkill(actor, use.skill(), use.target(), own, foes);
-            case Action.UseItem use -> useItem(actor, use.item(), use.target(), own);
-            case Action.Flee attempt -> flee(actor, foes);
+            case Action.Attack attack -> attack(actor, attack.target(), own, log);
+            case Action.UseSkill use -> useSkill(actor, use.skill(), use.target(), own, foes, log);
+            case Action.UseItem use -> useItem(actor, use.item(), use.target(), own, log);
+            case Action.Flee attempt -> flee(actor, foes, log);
         };
     }
 
@@ -35,39 +35,48 @@ public final class Resolver {
         return Math.clamp(BASE_ESCAPE + ESCAPE_PER_AGILITY * agilityGap, MIN_ESCAPE, MAX_ESCAPE);
     }
 
-    private Outcome attack(Combatant actor, Combatant target, Side own) {
+    private Outcome attack(Combatant actor, Combatant target, Side own, BattleLog log) {
         actor.gainTp(TP_PER_ATTACK);
-        return strike.hit(actor, target, DamageType.PHYSICAL, actor.profile().attackPower(), own.packBonus());
+        return strike.hit(actor, target, DamageType.PHYSICAL, actor.profile().attackPower(), own.packBonus(), log);
     }
 
-    private Outcome useSkill(Combatant actor, Skill skill, Combatant target, Side own, Side foes) {
+    private Outcome useSkill(Combatant actor, Skill skill, Combatant target, Side own, Side foes, BattleLog log) {
         actor.pay(skill);
         if (skill.reach() == Reach.ONE) {
-            return strike.hit(actor, target, skill.type(), skill.power(), own.packBonus());
+            return strike.hit(actor, target, skill.type(), skill.power(), own.packBonus(), log);
         }
         Outcome worst = Outcome.EXTRA;
         for (Combatant each : foes.living()) {
-            worst = worst.worse(strike.hit(actor, each, skill.type(), skill.power(), own.packBonus()));
+            worst = worst.worse(strike.hit(actor, each, skill.type(), skill.power(), own.packBonus(), log));
         }
         return worst;
     }
 
-    private Outcome useItem(Combatant actor, Item item, Combatant target, Side own) {
+    private Outcome useItem(Combatant actor, Item item, Combatant target, Side own, BattleLog log) {
         own.bag().take(item);
         return switch (item.effect()) {
             case ItemEffect.Heal heal -> {
+                int before = target.hp();
                 target.heal(heal.amount());
+                log.record(new BattleEvent.Healed(target, target.hp() - before));
                 yield Outcome.NORMAL;
             }
             case ItemEffect.RestoreMana restore -> {
+                int before = target.mana();
                 target.restoreMana(restore.amount());
+                log.record(new BattleEvent.ManaRestored(target, target.mana() - before));
                 yield Outcome.NORMAL;
             }
-            case ItemEffect.Blast blast -> strike.blast(actor, target, blast.type(), blast.damage());
+            case ItemEffect.Blast blast -> strike.blast(actor, target, blast.type(), blast.damage(), log);
         };
     }
 
-    private Outcome flee(Combatant actor, Side foes) {
-        return dice.chance(escapeChance(actor, foes)) ? Outcome.ESCAPED : Outcome.ESCAPE_FAILED;
+    private Outcome flee(Combatant actor, Side foes, BattleLog log) {
+        if (dice.chance(escapeChance(actor, foes))) {
+            log.record(new BattleEvent.Escaped(actor));
+            return Outcome.ESCAPED;
+        }
+        log.record(new BattleEvent.EscapeFailed(actor));
+        return Outcome.ESCAPE_FAILED;
     }
 }

@@ -7,21 +7,29 @@ public final class Battle {
     private final Side heroes;
     private final Side enemies;
     private final Resolver resolver;
+    private final BattleLog log;
     private boolean escaped;
 
     public Battle(Side heroes, Side enemies, Resolver resolver) {
+        this(heroes, enemies, resolver, BattleLog.silent());
+    }
+
+    public Battle(Side heroes, Side enemies, Resolver resolver, BattleLog log) {
         this.heroes = heroes;
         this.enemies = enemies;
         this.resolver = resolver;
+        this.log = log;
     }
 
     public BattleResult fight() {
+        log.record(new BattleEvent.Started(heroes, enemies));
         boolean enemiesFaster = enemies.highestAgility() > heroes.highestAgility();
         Side first = enemiesFaster ? enemies : heroes;
         Side second = enemiesFaster ? heroes : enemies;
         int rounds = 0;
         while (ongoing() && rounds < MAX_ROUNDS) {
             rounds++;
+            log.record(new BattleEvent.RoundStarted(rounds));
             phase(first, second);
             if (ongoing()) {
                 phase(second, first);
@@ -37,11 +45,14 @@ public final class Battle {
     }
 
     private void phase(Side actors, Side targets) {
+        log.record(new BattleEvent.PhaseStarted(actors));
         Turns turns = new Turns(actors.baseTurns());
         while (turns.remain() && ongoing()) {
             Combatant actor = actors.nextActor();
+            log.record(new BattleEvent.TurnsLeft(actors, turns.full(), turns.blinking()));
             Action action = actors.tactic().choose(actor, actors, targets);
-            Outcome outcome = resolver.resolve(action, actor, actors, targets);
+            log.record(new BattleEvent.Acted(actor, action));
+            Outcome outcome = resolver.resolve(action, actor, actors, targets, log);
             if (outcome == Outcome.ESCAPED) {
                 escaped = true;
             }
