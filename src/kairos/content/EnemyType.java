@@ -74,6 +74,10 @@ public enum EnemyType {
         return "enemy." + name().toLowerCase().replace('_', '-');
     }
 
+    public Rank rank() {
+        return rank;
+    }
+
     public Profile profile() {
         return new Profile(nameKey(), attributes, maxHp, 0, Resource.NONE, Gear.NONE, attackPower, affinities, skills);
     }
