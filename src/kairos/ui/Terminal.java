@@ -27,6 +27,16 @@ public final class Terminal {
         output.println();
     }
 
+    public OptionalInt readNumber(int min, int max) {
+        while (true) {
+            OptionalInt number = readNumber();
+            if (number.isEmpty() || (number.getAsInt() >= min && number.getAsInt() <= max)) {
+                return number;
+            }
+            show(messages.get("error.invalid-option"));
+        }
+    }
+
     public OptionalInt readNumber() {
         while (true) {
             output.print(messages.get("prompt.option") + " ");
