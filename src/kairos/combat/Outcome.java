@@ -1,13 +1,19 @@
 package kairos.combat;
 
 public enum Outcome {
-    NORMAL,
     EXTRA,
+    NORMAL,
     MISS,
     NULLIFIED,
-    REFLECTED;
+    REFLECTED,
+    ESCAPE_FAILED,
+    ESCAPED;
 
     public boolean endsTurn() {
-        return this == MISS || this == NULLIFIED || this == REFLECTED;
+        return this != EXTRA && this != NORMAL;
+    }
+
+    public Outcome worse(Outcome other) {
+        return other.compareTo(this) > 0 ? other : this;
     }
 }
