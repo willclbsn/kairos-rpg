@@ -14,22 +14,22 @@ Early development, started in December 2026. The project skeleton and most of th
 
 ## How to run
 
-Requires JDK 21 or newer and Maven. From the project root:
+Requires JDK 21 or newer. Maven doesn't need to be installed: the project comes with the Maven Wrapper, which downloads the right version the first time it runs. From the project root:
 
 ```bash
-mvn package
+./mvnw package
 java -jar target/kairos-rpg.jar
 ```
 
-`mvn package` compiles the game, runs the tests and builds the jar in `target`. The commands are the same on Windows. If your terminal shows odd characters instead of colors, run the game with `--no-color` or set the `NO_COLOR` environment variable.
+On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, runs the tests and builds the jar in `target`. If your terminal shows odd characters instead of colors, run the game with `--no-color` or set the `NO_COLOR` environment variable.
 
 ## Tests
 
 ```bash
-mvn test
+./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping and enemy behavior), the game content (classes, enemies and the dungeon) and the battle screen. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `mvn package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping and enemy behavior), the game content (classes, enemies and the dungeon) and the battle screen. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
 
 ## Combat simulation
 

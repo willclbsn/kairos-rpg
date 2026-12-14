@@ -14,22 +14,22 @@ Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior par
 
 ## Como rodar
 
-Requer o JDK 21 ou mais recente e o Maven. Na raiz do projeto:
+Requer o JDK 21 ou mais recente. Não é preciso instalar o Maven: o projeto vem com o Maven Wrapper, que baixa a versão certa na primeira vez que roda. Na raiz do projeto:
 
 ```bash
-mvn package
+./mvnw package
 java -jar target/kairos-rpg.jar
 ```
 
-O `mvn package` compila o jogo, roda os testes e gera o jar em `target`. Os comandos são os mesmos no Windows. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
+No Windows, troque `./mvnw` por `.\mvnw.cmd`. O `package` compila o jogo, roda os testes e gera o jar em `target`. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
 
 ## Testes
 
 ```bash
-mvn test
+./mvnw test
 ```
 
-Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga e o comportamento dos inimigos), o conteúdo do jogo (classes, inimigos e a masmorra) e a tela de combate. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `mvn package` também roda os testes e para se algum falhar.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga e o comportamento dos inimigos), o conteúdo do jogo (classes, inimigos e a masmorra) e a tela de combate. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
 
 ## Simulação de combate
 
