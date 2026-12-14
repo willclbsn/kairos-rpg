@@ -6,7 +6,7 @@ Um RPG de turnos jogado no terminal, feito com Java puro.
 
 Ele nasceu como um exercício do meu curso de programação, escrito em Portugol: três ações por dia, cinco atividades e pontos de experiência sorteados. O Kairos RPG expande essa ideia para um jogo de verdade, com dias contados dentro do jogo, eventos, inimigos, ouro, itens e um chefão final esperando no último dia.
 
-Sem frameworks nem bibliotecas externas, de propósito.
+Tudo roda no terminal, de propósito.
 
 ## Situação
 
@@ -14,54 +14,57 @@ Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior par
 
 ## Como rodar
 
-Requer o JDK 21 ou mais recente. Na raiz do projeto:
+Requer o JDK 21 ou mais recente e o Maven. Na raiz do projeto:
 
 ```bash
-javac -d out $(find src -name "*.java")
-java -cp out:src kairos.Main
+mvn package
+java -jar target/kairos-rpg.jar
 ```
 
-No PowerShell do Windows:
+O `mvn package` compila o jogo, roda os testes e gera o jar em `target`. Os comandos são os mesmos no Windows. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
 
-```powershell
-javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
-java -cp "out;src" kairos.Main
+## Testes
+
+```bash
+mvn test
 ```
 
-Os textos do jogo ficam em `src`, por isso a pasta entra no class path. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga e o comportamento dos inimigos), o conteúdo do jogo (classes, inimigos e a masmorra) e a tela de combate. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `mvn package` também roda os testes e para se algum falhar.
 
 ## Simulação de combate
 
 As regras do combate podem ser testadas sem jogar. Para cada classe, um jogador simulado, que usa habilidades e itens com uma estratégia simples, enfrenta centenas de vezes um conjunto de inimigos e mostra a taxa de vitória, a média de rodadas e, nas vitórias, a vida e a mana que sobram e os itens gastos. A simulação também percorre a primeira masmorra inteira, com três encontros e o chefe em sequência, levando vida, mana e itens de uma luta para a outra. É assim que os números são balanceados:
 
 ```bash
-java -cp out:src kairos.sim.Simulation --fights=1000 --seed=42
+java -cp target/kairos-rpg.jar kairos.sim.Simulation --fights=1000 --seed=42
 ```
 
-No PowerShell do Windows, use `"out;src"` como class path. A mesma semente repete a mesma rodada de lutas; sem `--seed`, uma semente aleatória é escolhida e mostrada.
+A mesma semente repete a mesma rodada de lutas; sem `--seed`, uma semente aleatória é escolhida e mostrada.
 
 ## Arena de teste
 
 A arena roda uma luta avulsa no terminal, para testar o combate na mão. Você escolhe a classe, o nível, a faixa do equipamento, o inimigo e os itens que leva e luta turno a turno:
 
 ```bash
-java -cp out:src kairos.sim.Arena
+java -cp target/kairos-rpg.jar kairos.sim.Arena
 ```
 
-No PowerShell do Windows, use `"out;src"` como class path. Como a simulação, ela aceita `--seed`, e, como o jogo, `--no-color`.
+Como a simulação, ela aceita `--seed`, e, como o jogo, `--no-color`.
 
 ## Estrutura do projeto
 
 ```
-src/kairos
+src/main/java/kairos
 ├── Main.java    ponto de montagem da aplicação
 ├── combat       ações, turnos e batalhas
 ├── content      classes, habilidades, itens, inimigos e masmorras, como dados
 ├── game         Dice
-├── i18n         Messages e os arquivos de idioma
+├── i18n         Messages
 ├── sim          simulação de combate e arena de teste
 └── ui           Terminal, Style, os menus e a tela de combate
 ```
+
+Os textos do jogo ficam em `src/main/resources`, e os testes, em `src/test/java`, nos mesmos pacotes do código que testam.
 
 ## Licença
 
