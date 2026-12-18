@@ -23,6 +23,10 @@ public final class Dice {
         return random.nextInt(bound);
     }
 
+    public int between(int min, int max) {
+        return min + below(max - min + 1);
+    }
+
     public <T> T pick(List<T> options) {
         return options.get(below(options.size()));
     }
