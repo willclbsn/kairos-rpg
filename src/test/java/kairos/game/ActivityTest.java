@@ -1,5 +1,6 @@
 package kairos.game;
 
+import kairos.content.Dungeon;
 import kairos.content.Encounter;
 import kairos.content.EnemyType;
 import kairos.support.TestDice;
@@ -38,6 +39,16 @@ class ActivityTest {
         assertEquals(2, Activity.EXPLORE_FOREST.draws());
         assertEquals(2, Activity.GUILD_MISSION.cost());
         assertEquals(1, Activity.GUILD_MISSION.draws());
+    }
+
+    @Test
+    void theDungeonsAreEnteredFromTheDungeonOnly() {
+        assertEquals(List.of(Dungeon.DUNGEON_1), Location.DUNGEON.dungeons());
+        for (Location location : Location.values()) {
+            if (location != Location.DUNGEON) {
+                assertEquals(List.of(), location.dungeons(), location.name());
+            }
+        }
     }
 
     @Test

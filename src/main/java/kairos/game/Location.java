@@ -1,5 +1,6 @@
 package kairos.game;
 
+import kairos.content.Dungeon;
 import kairos.content.Encounter;
 import kairos.content.EnemyType;
 
@@ -13,12 +14,19 @@ public enum Location {
     FOREST(new Encounter(EnemyType.WOLF, 35), new Encounter(EnemyType.BOAR, 25),
             new Encounter(EnemyType.FUNGUS, 25), new Encounter(EnemyType.BANDIT, 15)),
     GUILD,
-    DUNGEON;
+    DUNGEON(Dungeon.values());
 
     private final List<Encounter> encounters;
+    private final List<Dungeon> dungeons;
 
     Location(Encounter... encounters) {
         this.encounters = List.of(encounters);
+        this.dungeons = List.of();
+    }
+
+    Location(Dungeon[] dungeons) {
+        this.encounters = List.of();
+        this.dungeons = List.of(dungeons);
     }
 
     public static List<Location> huntingGrounds() {
@@ -41,6 +49,10 @@ public enum Location {
         return Arrays.stream(Service.values())
                 .filter(service -> service.location() == this)
                 .toList();
+    }
+
+    public List<Dungeon> dungeons() {
+        return dungeons;
     }
 
     public List<Encounter> encounters() {

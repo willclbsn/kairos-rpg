@@ -5,16 +5,18 @@ import kairos.game.Dice;
 import java.util.List;
 
 public enum Dungeon {
-    DUNGEON_1(3, EnemyType.BOSS_1, List.of(
+    DUNGEON_1(4, 3, EnemyType.BOSS_1, List.of(
             new Encounter(EnemyType.SKELETON, 40),
             new Encounter(EnemyType.GOBLIN, 35),
             new Encounter(EnemyType.SPECTER, 25)));
 
+    private final int recommendedLevel;
     private final int encounters;
     private final EnemyType boss;
     private final List<Encounter> table;
 
-    Dungeon(int encounters, EnemyType boss, List<Encounter> table) {
+    Dungeon(int recommendedLevel, int encounters, EnemyType boss, List<Encounter> table) {
+        this.recommendedLevel = recommendedLevel;
         this.encounters = encounters;
         this.boss = boss;
         this.table = table;
@@ -22,6 +24,10 @@ public enum Dungeon {
 
     public String nameKey() {
         return "dungeon." + name().toLowerCase().replace('_', '-');
+    }
+
+    public int recommendedLevel() {
+        return recommendedLevel;
     }
 
     public int encounters() {

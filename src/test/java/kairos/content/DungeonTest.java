@@ -20,6 +20,11 @@ class DungeonTest {
     }
 
     @Test
+    void theFirstDungeonIsRecommendedFromLevelFour() {
+        assertEquals(4, Dungeon.DUNGEON_1.recommendedLevel());
+    }
+
+    @Test
     void encountersFollowTheirWeights() {
         Dice dice = TestDice.seeded(3);
         Map<EnemyType, Integer> counts = new EnumMap<>(EnemyType.class);
