@@ -10,7 +10,7 @@ Everything runs in the terminal, on purpose.
 
 ## Status
 
-Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground, the tavern, the forest and the guild, fight what you find, earn experience, gold and levels, and choose where to spend the night. If your hero falls, the game is over. The shop and the dungeon come next, closing the first stage: a playable base that ends at the first boss.
+Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground, the tavern, the forest and the guild, fight what you find, earn experience, gold and levels, and choose where to spend the night. Without spending actions, you can buy and sell at the village shop, which restocks every day, drink potions between fights and change your weapon and armor. Some enemies leave weapons behind, which go to the inventory and can be sold. If your hero falls, the game is over. The dungeon comes next, closing the first stage: a playable base that ends at the first boss.
 
 ## How to run
 
@@ -29,7 +29,7 @@ On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, run
 ./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels and nights), the game content (classes, items, enemies and the dungeon) and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels, nights, the shop and the inventory), the game content (classes, equipment, items, enemies and the dungeon) and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
 
 ## Combat simulation
 
@@ -58,10 +58,10 @@ src/main/java/kairos
 ├── Main.java    composition root
 ├── combat       actions, turns and battles
 ├── content      classes, skills, items, enemies and dungeons, as data
-├── game         the hero, days, activities and events, and Dice
+├── game         the hero, days, activities and events, the shop, and Dice
 ├── i18n         Messages
 ├── sim          combat simulation and test arena
-└── ui           Terminal, Style, the menus, the game screen and the battle screen
+└── ui           Terminal, Style, the menus and the game, shop, inventory and battle screens
 ```
 
 The game texts live in `src/main/resources`, and the tests in `src/test/java`, in the same packages as the code they test.
