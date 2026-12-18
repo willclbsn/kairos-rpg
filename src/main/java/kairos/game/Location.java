@@ -37,6 +37,12 @@ public enum Location {
                 .toList();
     }
 
+    public List<Service> services() {
+        return Arrays.stream(Service.values())
+                .filter(service -> service.location() == this)
+                .toList();
+    }
+
     public List<Encounter> encounters() {
         return encounters;
     }
