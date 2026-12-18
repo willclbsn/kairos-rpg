@@ -1,8 +1,13 @@
 package kairos.content;
 
+import kairos.combat.Condition;
+import kairos.combat.Profile;
+import kairos.combat.Reach;
 import kairos.combat.Resource;
 import kairos.combat.Side;
 import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
+import kairos.combat.Stat;
 import kairos.game.Dice;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
@@ -65,5 +70,40 @@ class EnemyTypeTest {
         assertEquals(0, EnemyType.SPECTER.profile().maxMana());
         assertEquals(11, EnemyType.SPECTER.profile().magicAttack());
         assertEquals(4, EnemyType.SPECTER.profile().defense());
+    }
+
+    @Test
+    void statusSkillsDealNoDamage() {
+        assertEquals(new SkillEffect.Inflict(Condition.POISON, 40), skill(EnemyType.FUNGUS, 0).effect());
+        assertEquals(new SkillEffect.Shift(Stat.AGILITY, -1), skill(EnemyType.BANDIT, 0).effect());
+        assertEquals(new SkillEffect.Inflict(Condition.SLEEP, 30), skill(EnemyType.SPECTER, 1).effect());
+        assertEquals(new SkillEffect.Shift(Stat.ATTACK, -1), skill(EnemyType.BOSS_1, 0).effect());
+        Skill harden = skill(EnemyType.BOSS_1, 1);
+        assertEquals(new SkillEffect.Shift(Stat.DEFENSE, 1), harden.effect());
+        assertEquals(Reach.SELF, harden.reach());
+        assertFalse(harden.damaging());
+        assertTrue(skill(EnemyType.SPECTER, 1).magic());
+        assertFalse(skill(EnemyType.BANDIT, 0).magic());
+    }
+
+    @Test
+    void someEnemiesShrugOffConditions() {
+        assertTrue(immune(EnemyType.FUNGUS, Condition.POISON));
+        assertFalse(immune(EnemyType.FUNGUS, Condition.SLEEP));
+        assertTrue(immune(EnemyType.SKELETON, Condition.POISON));
+        assertTrue(immune(EnemyType.SKELETON, Condition.SLEEP));
+        assertTrue(immune(EnemyType.LIVING_ROCK, Condition.SLEEP));
+        assertTrue(immune(EnemyType.BOSS_1, Condition.SLEEP));
+        assertFalse(immune(EnemyType.BOSS_1, Condition.POISON));
+        assertFalse(immune(EnemyType.WOLF, Condition.POISON));
+    }
+
+    private static Skill skill(EnemyType type, int index) {
+        return type.profile().skills().get(index);
+    }
+
+    private static boolean immune(EnemyType type, Condition condition) {
+        Profile profile = type.profile();
+        return profile.affinities().immune(condition);
     }
 }

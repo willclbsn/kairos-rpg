@@ -11,6 +11,9 @@ import kairos.combat.Reach;
 import kairos.combat.Resource;
 import kairos.combat.Side;
 import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
+import kairos.combat.SkillEffect.Inflict;
+import kairos.combat.SkillEffect.Shift;
 import kairos.combat.Tactic;
 import kairos.game.Dice;
 
@@ -19,11 +22,18 @@ import java.util.stream.IntStream;
 
 import static kairos.combat.Affinity.RESIST;
 import static kairos.combat.Affinity.WEAK;
+import static kairos.combat.Condition.POISON;
+import static kairos.combat.Condition.SLEEP;
 import static kairos.combat.DamageType.FIRE;
 import static kairos.combat.DamageType.ICE;
 import static kairos.combat.DamageType.LIGHTNING;
 import static kairos.combat.DamageType.PHYSICAL;
 import static kairos.combat.DamageType.WIND;
+import static kairos.combat.Reach.ONE;
+import static kairos.combat.Reach.SELF;
+import static kairos.combat.Stat.AGILITY;
+import static kairos.combat.Stat.ATTACK;
+import static kairos.combat.Stat.DEFENSE;
 import static kairos.content.Rank.BOSS;
 import static kairos.content.Rank.COMMON;
 import static kairos.content.Rank.PACK;
@@ -32,16 +42,24 @@ public enum EnemyType {
     WOLF(18, new Attributes(5, 1, 3, 7, 3), 10, PACK, affinities(WEAK, FIRE)),
     BOAR(32, new Attributes(7, 1, 6, 3, 2), 10, COMMON, affinities(WEAK, ICE),
             damageSkill("skill.boar-1", PHYSICAL, 16)),
-    FUNGUS(22, new Attributes(4, 5, 4, 2, 4), 8, COMMON, affinities(WEAK, FIRE)),
-    BANDIT(30, new Attributes(7, 2, 4, 6, 6), 10, COMMON, affinities(WEAK, LIGHTNING)),
-    GIANT_BAT(20, new Attributes(7, 2, 3, 10, 4), 10, PACK, affinities(WEAK, WIND)),
-    CAVE_SPIDER(34, new Attributes(8, 4, 5, 8, 6), 10, COMMON, affinities(WEAK, FIRE).with(RESIST, ICE)),
-    LIVING_ROCK(60, new Attributes(11, 1, 14, 1, 1), 18, COMMON, Affinities.none()),
-    SKELETON(45, new Attributes(11, 1, 8, 4, 2), 14, COMMON, affinities(WEAK, FIRE).with(RESIST, ICE)),
+    FUNGUS(22, new Attributes(4, 5, 4, 2, 4), 8, COMMON, affinities(WEAK, FIRE).immuneTo(POISON),
+            effectSkill("skill.fungus-1", ONE, new Inflict(POISON, 40))),
+    BANDIT(30, new Attributes(7, 2, 4, 6, 6), 10, COMMON, affinities(WEAK, LIGHTNING),
+            effectSkill("skill.bandit-1", ONE, new Shift(AGILITY, -1))),
+    GIANT_BAT(20, new Attributes(7, 2, 3, 10, 4), 10, PACK, affinities(WEAK, WIND),
+            effectSkill("skill.giant-bat-1", ONE, new Shift(AGILITY, -1))),
+    CAVE_SPIDER(34, new Attributes(8, 4, 5, 8, 6), 10, COMMON, affinities(WEAK, FIRE).with(RESIST, ICE),
+            effectSkill("skill.cave-spider-1", ONE, new Inflict(POISON, 35)),
+            effectSkill("skill.cave-spider-2", ONE, new Shift(AGILITY, -1))),
+    LIVING_ROCK(60, new Attributes(11, 1, 14, 1, 1), 18, COMMON, Affinities.none().immuneTo(POISON, SLEEP)),
+    SKELETON(45, new Attributes(11, 1, 8, 4, 2), 14, COMMON, affinities(WEAK, FIRE).with(RESIST, ICE).immuneTo(POISON, SLEEP)),
     GOBLIN(30, new Attributes(8, 2, 5, 6, 5), 12, PACK, affinities(WEAK, ICE)),
     SPECTER(38, new Attributes(2, 11, 4, 7, 5), 6, COMMON, affinities(WEAK, FIRE, LIGHTNING).with(RESIST, PHYSICAL),
-            damageSkill("skill.specter-1", ICE, 16)),
-    BOSS_1(160, new Attributes(12, 6, 10, 5, 5), 16, BOSS, affinities(WEAK, FIRE));
+            damageSkill("skill.specter-1", ICE, 16),
+            effectSkill("skill.specter-2", ONE, new Inflict(SLEEP, 30))),
+    BOSS_1(120, new Attributes(12, 6, 10, 5, 5), 16, BOSS, affinities(WEAK, FIRE).immuneTo(SLEEP),
+            effectSkill("skill.boss-1-1", ONE, new Shift(ATTACK, -1)),
+            effectSkill("skill.boss-1-2", SELF, new Shift(DEFENSE, 1)));
 
     private static final int MIN_PACK = 2;
     private static final int MAX_PACK = 3;
@@ -67,7 +85,11 @@ public enum EnemyType {
     }
 
     private static Skill damageSkill(String nameKey, DamageType type, int power) {
-        return new Skill(nameKey, Resource.NONE, 0, type, Reach.ONE, power);
+        return new Skill(nameKey, Resource.NONE, 0, type, ONE, power);
+    }
+
+    private static Skill effectSkill(String nameKey, Reach reach, SkillEffect effect) {
+        return new Skill(nameKey, Resource.NONE, 0, PHYSICAL, reach, 0, effect);
     }
 
     public String nameKey() {
