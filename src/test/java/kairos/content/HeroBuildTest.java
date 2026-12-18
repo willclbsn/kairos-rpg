@@ -1,8 +1,12 @@
 package kairos.content;
 
 import kairos.combat.Profile;
+import kairos.combat.Reach;
 import kairos.combat.Resource;
 import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
+import kairos.combat.Stance;
+import kairos.combat.Stat;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -34,12 +38,31 @@ class HeroBuildTest {
 
     @Test
     void skillsUnlockWithLevel() {
-        assertEquals(List.of("skill.warrior-1"), names(build(CharacterClass.WARRIOR, 1, Tier.POOR)));
-        assertEquals(2, build(CharacterClass.WARRIOR, 8, Tier.POOR).skills().size());
+        assertEquals(List.of("skill.warrior-1", "skill.warrior-2"), names(build(CharacterClass.WARRIOR, 1, Tier.POOR)));
+        assertEquals(3, build(CharacterClass.WARRIOR, 3, Tier.POOR).skills().size());
+        assertEquals(4, build(CharacterClass.WARRIOR, 5, Tier.POOR).skills().size());
+        assertEquals(5, build(CharacterClass.WARRIOR, 8, Tier.POOR).skills().size());
         assertEquals(2, build(CharacterClass.MAGE, 1, Tier.POOR).skills().size());
         assertEquals(4, build(CharacterClass.MAGE, 2, Tier.POOR).skills().size());
-        assertEquals(6, build(CharacterClass.MAGE, 4, Tier.POOR).skills().size());
-        assertEquals(8, build(CharacterClass.MAGE, 7, Tier.POOR).skills().size());
+        assertEquals(5, build(CharacterClass.MAGE, 3, Tier.POOR).skills().size());
+        assertEquals(7, build(CharacterClass.MAGE, 4, Tier.POOR).skills().size());
+        assertEquals(8, build(CharacterClass.MAGE, 5, Tier.POOR).skills().size());
+        assertEquals(10, build(CharacterClass.MAGE, 7, Tier.POOR).skills().size());
+    }
+
+    @Test
+    void supportSkillsActOnTheirUser() {
+        List<Skill> warrior = build(CharacterClass.WARRIOR, 5, Tier.POOR).skills();
+        List<Skill> mage = build(CharacterClass.MAGE, 5, Tier.POOR).skills();
+        assertEquals(new SkillEffect.Ready(Stance.GUARD), warrior.get(1).effect());
+        assertEquals(new SkillEffect.Shift(Stat.ATTACK, 1), warrior.get(2).effect());
+        assertEquals(new SkillEffect.Ready(Stance.COUNTER), warrior.get(3).effect());
+        assertEquals(new SkillEffect.Ready(Stance.FOCUS), mage.get(4).effect());
+        assertEquals(new SkillEffect.Shift(Stat.DEFENSE, 1), mage.get(7).effect());
+        for (Skill skill : List.of(warrior.get(1), warrior.get(2), warrior.get(3), mage.get(4), mage.get(7))) {
+            assertEquals(Reach.SELF, skill.reach());
+            assertEquals(0, skill.power());
+        }
     }
 
     @Test
