@@ -32,7 +32,7 @@ import static kairos.content.CharacterClass.WARRIOR;
 public enum HeroSkill {
     WARRIOR_1(WARRIOR, 1, TP, 40, PHYSICAL, ONE, 25),
     WARRIOR_2(WARRIOR, 1, TP, 30, new Ready(GUARD)),
-    WARRIOR_3(WARRIOR, 3, TP, 30, new Shift(ATTACK, 1)),
+    WARRIOR_3(WARRIOR, 3, TP, 30, new Shift(ATTACK, 2)),
     WARRIOR_4(WARRIOR, 5, TP, 40, new Ready(COUNTER)),
     WARRIOR_5(WARRIOR, 8, TP, 60, PHYSICAL, ALL, 12),
     MAGE_1(MAGE, 1, MANA, 4, FIRE, ONE, 14),
@@ -42,7 +42,7 @@ public enum HeroSkill {
     MAGE_5(MAGE, 3, MANA, 6, new Ready(FOCUS)),
     MAGE_6(MAGE, 4, MANA, 10, FIRE, ALL, 10),
     MAGE_7(MAGE, 4, MANA, 10, ICE, ALL, 10),
-    MAGE_8(MAGE, 5, MANA, 8, new Shift(DEFENSE, 1)),
+    MAGE_8(MAGE, 5, MANA, 8, new Shift(DEFENSE, 2)),
     MAGE_9(MAGE, 7, MANA, 10, LIGHTNING, ALL, 10),
     MAGE_10(MAGE, 7, MANA, 10, WIND, ALL, 10);
 

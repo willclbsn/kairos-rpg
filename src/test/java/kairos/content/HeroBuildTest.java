@@ -55,10 +55,10 @@ class HeroBuildTest {
         List<Skill> warrior = build(CharacterClass.WARRIOR, 5, Tier.POOR).skills();
         List<Skill> mage = build(CharacterClass.MAGE, 5, Tier.POOR).skills();
         assertEquals(new SkillEffect.Ready(Stance.GUARD), warrior.get(1).effect());
-        assertEquals(new SkillEffect.Shift(Stat.ATTACK, 1), warrior.get(2).effect());
+        assertEquals(new SkillEffect.Shift(Stat.ATTACK, 2), warrior.get(2).effect());
         assertEquals(new SkillEffect.Ready(Stance.COUNTER), warrior.get(3).effect());
         assertEquals(new SkillEffect.Ready(Stance.FOCUS), mage.get(4).effect());
-        assertEquals(new SkillEffect.Shift(Stat.DEFENSE, 1), mage.get(7).effect());
+        assertEquals(new SkillEffect.Shift(Stat.DEFENSE, 2), mage.get(7).effect());
         for (Skill skill : List.of(warrior.get(1), warrior.get(2), warrior.get(3), mage.get(4), mage.get(7))) {
             assertEquals(Reach.SELF, skill.reach());
             assertEquals(0, skill.power());
