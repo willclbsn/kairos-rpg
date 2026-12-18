@@ -3,6 +3,9 @@ package kairos.combat;
 import kairos.support.Fighters;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -68,5 +71,105 @@ class CombatantTest {
         assertTrue(enemy.canAfford(free));
         enemy.pay(free);
         assertEquals(0, enemy.mana());
+    }
+
+    @Test
+    void levelsStayBetweenMinusTwoAndPlusTwo() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        assertEquals(1, hero.shift(Stat.ATTACK, 1));
+        assertEquals(2, hero.shift(Stat.ATTACK, 1));
+        assertEquals(2, hero.shift(Stat.ATTACK, 1));
+        assertFalse(hero.canShift(Stat.ATTACK, 1));
+        assertTrue(hero.canShift(Stat.ATTACK, -1));
+        assertEquals(-2, hero.shift(Stat.DEFENSE, -3));
+        assertEquals(0, hero.level(Stat.AGILITY));
+    }
+
+    @Test
+    void buffAndDebuffCancelOut() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        hero.shift(Stat.ATTACK, -1);
+        assertEquals(0, hero.shift(Stat.ATTACK, 1));
+        assertEquals(0, hero.levelRounds(Stat.ATTACK));
+        assertEquals(List.of(), hero.tickLevels());
+    }
+
+    @Test
+    void levelsLastThreeRoundsAndEachNewShiftRestartsTheCount() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        hero.shift(Stat.DEFENSE, 1);
+        hero.tickLevels();
+        hero.tickLevels();
+        hero.shift(Stat.DEFENSE, 1);
+        assertEquals(3, hero.levelRounds(Stat.DEFENSE));
+        assertEquals(List.of(), hero.tickLevels());
+        assertEquals(List.of(), hero.tickLevels());
+        assertEquals(List.of(Stat.DEFENSE), hero.tickLevels());
+        assertEquals(0, hero.level(Stat.DEFENSE));
+    }
+
+    @Test
+    void eachConditionLastsItsOwnNumberOfRounds() {
+        for (Condition condition : Condition.values()) {
+            Combatant hero = new Combatant(Fighters.fighter());
+            hero.afflict(condition);
+            for (int round = 1; round < condition.rounds(); round++) {
+                assertEquals(Optional.empty(), hero.tickCondition());
+            }
+            assertEquals(Optional.of(condition), hero.tickCondition());
+            assertEquals(Optional.empty(), hero.condition());
+        }
+    }
+
+    @Test
+    void aNewConditionReplacesTheOldOne() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        hero.afflict(Condition.POISON);
+        hero.tickCondition();
+        hero.afflict(Condition.SLEEP);
+        assertTrue(hero.has(Condition.SLEEP));
+        assertFalse(hero.has(Condition.POISON));
+        assertEquals(2, hero.conditionRounds());
+    }
+
+    @Test
+    void poisonTakesATenthOfTheMaximumHealthAndAtLeastOne() {
+        assertEquals(10, new Combatant(Fighters.target(100)).poisonDamage());
+        assertEquals(1, new Combatant(Fighters.target(9)).poisonDamage());
+    }
+
+    @Test
+    void immunitiesComeFromTheAffinities() {
+        Combatant rock = new Combatant(Fighters.target(60, Affinities.none().immuneTo(Condition.POISON, Condition.SLEEP)));
+        assertTrue(rock.immuneTo(Condition.POISON));
+        assertTrue(rock.immuneTo(Condition.SLEEP));
+        assertFalse(rock.immuneTo(Condition.PARALYSIS));
+    }
+
+    @Test
+    void guardAndCounterEndWhenTheNextTurnStartsButFocusStays() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        hero.assume(Stance.GUARD);
+        hero.assume(Stance.COUNTER);
+        hero.assume(Stance.FOCUS);
+        hero.startTurn();
+        assertFalse(hero.holds(Stance.GUARD));
+        assertFalse(hero.holds(Stance.COUNTER));
+        assertTrue(hero.release(Stance.FOCUS));
+        assertFalse(hero.release(Stance.FOCUS));
+    }
+
+    @Test
+    void leavingTheBattleClearsEverythingTemporary() {
+        Combatant warrior = new Combatant(Fighters.fighter(Resource.TP, 0));
+        warrior.gainTp(50);
+        warrior.shift(Stat.ATTACK, 2);
+        warrior.afflict(Condition.PARALYSIS);
+        warrior.assume(Stance.FOCUS);
+        warrior.leaveBattle();
+        assertEquals(0, warrior.tp());
+        assertEquals(0, warrior.level(Stat.ATTACK));
+        assertEquals(Optional.empty(), warrior.condition());
+        assertFalse(warrior.holds(Stance.FOCUS));
     }
 }
