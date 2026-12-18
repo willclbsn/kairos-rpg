@@ -1,12 +1,14 @@
 package kairos.content;
 
 import kairos.combat.Condition;
+import kairos.combat.Item;
 import kairos.combat.ItemEffect;
 import kairos.combat.Stat;
 import kairos.i18n.Messages;
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,5 +42,27 @@ class ItemTypeTest {
         for (ItemType type : ItemType.values()) {
             assertDoesNotThrow(() -> messages.get(type.item().nameKey()), type.name());
         }
+    }
+
+    @Test
+    void pricesAndDailyStockFollowTheShopTable() {
+        assertEquals(15, ItemType.SMALL_HEALTH_POTION.price());
+        assertEquals(5, ItemType.SMALL_HEALTH_POTION.dailyStock());
+        assertEquals(160, ItemType.LARGE_MANA_POTION.price());
+        assertEquals(1, ItemType.LARGE_MANA_POTION.dailyStock());
+        assertEquals(25, ItemType.REMEDY.price());
+        assertEquals(70, ItemType.LARGE_WIND_STONE.price());
+        for (ItemType type : ItemType.values()) {
+            assertTrue(type.price() > 0, type.name());
+            assertTrue(type.dailyStock() > 0, type.name());
+        }
+    }
+
+    @Test
+    void eachItemLeadsBackToItsType() {
+        for (ItemType type : ItemType.values()) {
+            assertEquals(Optional.of(type), ItemType.of(type.item()), type.name());
+        }
+        assertEquals(Optional.empty(), ItemType.of(new Item("item.unknown", new ItemEffect.Heal(1))));
     }
 }

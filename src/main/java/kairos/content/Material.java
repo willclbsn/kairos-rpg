@@ -1,6 +1,6 @@
 package kairos.content;
 
-public enum Material {
+public enum Material implements Loot {
     LEATHER(6),
     ORE(10),
     SILK(8),

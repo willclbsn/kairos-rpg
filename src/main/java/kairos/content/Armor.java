@@ -1,13 +1,21 @@
 package kairos.content;
 
-public final class Armor {
+public record Armor(Tier tier) implements Equipment {
 
-    private static final TierValues DEFENSE = new TierValues(2, 5, 9, 14);
+    private static final TierValues DEFENSES = new TierValues(2, 5, 9, 14);
+    private static final TierValues PRICES = new TierValues(20, 80, 200, 0);
 
-    private Armor() {
+    public int defense() {
+        return DEFENSES.of(tier);
     }
 
-    public static int defense(Tier tier) {
-        return DEFENSE.of(tier);
+    @Override
+    public String nameKey() {
+        return "armor";
+    }
+
+    @Override
+    public int price() {
+        return PRICES.of(tier);
     }
 }

@@ -17,6 +17,10 @@ public enum WeaponFamily {
         this.critBonus = critBonus;
     }
 
+    public String nameKey() {
+        return "weapon." + name().toLowerCase();
+    }
+
     public int attack(Tier tier) {
         return attack.of(tier);
     }

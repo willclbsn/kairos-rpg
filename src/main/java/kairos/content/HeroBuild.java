@@ -15,12 +15,8 @@ public record HeroBuild(CharacterClass characterClass, int level, Attributes att
     }
 
     public Profile profile() {
-        WeaponFamily weapon = characterClass.weapon();
-        Gear gear = new Gear(
-                weapon.attack(weaponTier),
-                weapon.spellBonus(weaponTier),
-                Armor.defense(armorTier),
-                weapon.critBonus());
+        Weapon weapon = new Weapon(characterClass.weapon(), weaponTier);
+        Gear gear = new Gear(weapon.attack(), weapon.spellBonus(), new Armor(armorTier).defense(), weapon.critBonus());
         return new Profile(
                 characterClass.nameKey(),
                 attributes,
