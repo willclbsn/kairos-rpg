@@ -3,8 +3,19 @@ package kairos.game;
 import kairos.combat.Attribute;
 import kairos.combat.Attributes;
 import kairos.combat.Combatant;
+import kairos.combat.DamageType;
+import kairos.combat.Item;
+import kairos.combat.Reach;
+import kairos.combat.Resource;
+import kairos.combat.Skill;
+import kairos.content.Armor;
 import kairos.content.CharacterClass;
 import kairos.content.ItemType;
+import kairos.content.Tier;
+import kairos.content.Weapon;
+import kairos.content.WeaponFamily;
+
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -134,5 +145,77 @@ class HeroTest {
         fighter.takeDamage(20);
         hero.afterBattle(fighter);
         assertFalse(hero.alive());
+    }
+
+    @Test
+    void heroesStartWithThePoorWeaponOfTheirClassAndPoorArmor() {
+        Hero warrior = Hero.start(CharacterClass.WARRIOR);
+        assertEquals(new Weapon(WeaponFamily.SWORD, Tier.POOR), warrior.weapon());
+        assertEquals(new Armor(Tier.POOR), warrior.armor());
+        assertEquals(new Weapon(WeaponFamily.STAFF, Tier.POOR), Hero.start(CharacterClass.MAGE).weapon());
+        assertEquals(List.of(), warrior.stash());
+    }
+
+    @Test
+    void equippingSwapsWithWhatIsStored() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        Weapon better = new Weapon(WeaponFamily.SWORD, Tier.AVERAGE);
+        hero.store(better);
+        hero.store(new Armor(Tier.AVERAGE));
+        hero.equip(better);
+        hero.equip(new Armor(Tier.AVERAGE));
+        assertEquals(better, hero.weapon());
+        assertEquals(12, hero.profile().physicalAttack());
+        assertEquals(13, hero.profile().defense());
+        assertEquals(List.of(new Weapon(WeaponFamily.SWORD, Tier.POOR), new Armor(Tier.POOR)), hero.stash());
+    }
+
+    @Test
+    void onlyTheWeaponOfTheClassCanBeEquipped() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        Weapon dagger = new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE);
+        hero.store(dagger);
+        assertFalse(hero.canEquip(dagger));
+        assertThrows(IllegalStateException.class, () -> hero.equip(dagger));
+        assertTrue(hero.canEquip(new Armor(Tier.GOOD)));
+        assertThrows(IllegalStateException.class, () -> hero.equip(new Armor(Tier.GOOD)));
+    }
+
+    @Test
+    void storedGearCanBeDiscarded() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        Weapon dagger = new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE);
+        hero.store(dagger);
+        hero.discard(dagger);
+        assertEquals(List.of(), hero.stash());
+        assertThrows(IllegalStateException.class, () -> hero.discard(dagger));
+    }
+
+    @Test
+    void onlyPotionsWorkOutsideBattlesAndOnlyWhenTheyHelp() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        Item potion = ItemType.SMALL_HEALTH_POTION.item();
+        assertFalse(hero.canUse(potion));
+        hero.lose(50);
+        assertEquals(new Hero.Recovery(30, 0), hero.use(potion));
+        assertEquals(1, hero.bag().count(potion));
+        hero.bag().add(ItemType.ANTIDOTE.item(), 1);
+        assertTrue(hero.battleOnly(ItemType.ANTIDOTE.item()));
+        assertFalse(hero.canUse(ItemType.ANTIDOTE.item()));
+        assertFalse(hero.battleOnly(potion));
+        assertFalse(hero.canUse(ItemType.LARGE_HEALTH_POTION.item()));
+    }
+
+    @Test
+    void manaPotionsRestoreOnlyWhatIsMissing() {
+        Hero hero = Hero.start(CharacterClass.MAGE);
+        Item potion = ItemType.SMALL_MANA_POTION.item();
+        hero.bag().add(potion, 1);
+        assertFalse(hero.canUse(potion));
+        Combatant fighter = hero.fighter();
+        fighter.pay(new Skill("skill.mage-1", Resource.MANA, 4, DamageType.FIRE, Reach.ONE, 14));
+        hero.afterBattle(fighter);
+        assertEquals(new Hero.Recovery(0, 4), hero.use(potion));
+        assertEquals(46, hero.mana());
     }
 }

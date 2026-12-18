@@ -4,11 +4,19 @@ import kairos.combat.Attribute;
 import kairos.combat.Attributes;
 import kairos.combat.Bag;
 import kairos.combat.Combatant;
+import kairos.combat.Item;
+import kairos.combat.ItemEffect;
 import kairos.combat.Profile;
+import kairos.content.Armor;
 import kairos.content.CharacterClass;
+import kairos.content.Equipment;
 import kairos.content.HeroBuild;
 import kairos.content.ItemType;
 import kairos.content.Tier;
+import kairos.content.Weapon;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class Hero {
 
@@ -19,8 +27,9 @@ public final class Hero {
 
     private final CharacterClass characterClass;
     private final Bag bag;
-    private final Tier weaponTier = Tier.POOR;
-    private final Tier armorTier = Tier.POOR;
+    private final List<Equipment> stash = new ArrayList<>();
+    private Weapon weapon;
+    private Armor armor;
     private Attributes attributes;
     private int level = 1;
     private int experience;
@@ -33,6 +42,8 @@ public final class Hero {
         this.characterClass = characterClass;
         this.gold = gold;
         this.bag = bag;
+        this.weapon = new Weapon(characterClass.weapon(), Tier.POOR);
+        this.armor = new Armor(Tier.POOR);
         this.attributes = characterClass.attributesAt(level);
         this.hp = maxHp();
         this.mana = maxMana();
@@ -43,7 +54,7 @@ public final class Hero {
     }
 
     public Profile profile() {
-        return new HeroBuild(characterClass, level, attributes, weaponTier, armorTier).profile();
+        return new HeroBuild(characterClass, level, attributes, weapon.tier(), armor.tier()).profile();
     }
 
     public Combatant fighter() {
@@ -109,6 +120,78 @@ public final class Hero {
         });
     }
 
+    public boolean canEquip(Equipment equipment) {
+        return switch (equipment) {
+            case Weapon candidate -> candidate.family() == characterClass.weapon();
+            case Armor candidate -> true;
+        };
+    }
+
+    public void equip(Equipment equipment) {
+        if (!stash.contains(equipment) || !canEquip(equipment)) {
+            throw new IllegalStateException("Cannot equip " + equipment);
+        }
+        stash.remove(equipment);
+        switch (equipment) {
+            case Weapon chosen -> {
+                stash.add(weapon);
+                weapon = chosen;
+            }
+            case Armor chosen -> {
+                stash.add(armor);
+                armor = chosen;
+            }
+        }
+    }
+
+    public void store(Equipment equipment) {
+        stash.add(equipment);
+    }
+
+    public void discard(Equipment equipment) {
+        if (!stash.remove(equipment)) {
+            throw new IllegalStateException("No " + equipment + " in the stash");
+        }
+    }
+
+    public boolean battleOnly(Item item) {
+        return switch (item.effect()) {
+            case ItemEffect.Heal heal -> false;
+            case ItemEffect.RestoreMana restore -> false;
+            case ItemEffect.Cure cure -> true;
+            case ItemEffect.Boost boost -> true;
+            case ItemEffect.Blast blast -> true;
+        };
+    }
+
+    public boolean canUse(Item item) {
+        if (bag.count(item) == 0) {
+            return false;
+        }
+        return switch (item.effect()) {
+            case ItemEffect.Heal heal -> hp < maxHp();
+            case ItemEffect.RestoreMana restore -> mana < maxMana();
+            case ItemEffect.Cure cure -> false;
+            case ItemEffect.Boost boost -> false;
+            case ItemEffect.Blast blast -> false;
+        };
+    }
+
+    public Recovery use(Item item) {
+        if (!canUse(item)) {
+            throw new IllegalStateException("Cannot use " + item.nameKey() + " now");
+        }
+        bag.take(item);
+        if (item.effect() instanceof ItemEffect.Heal heal) {
+            int healed = Math.min(heal.amount(), maxHp() - hp);
+            hp += healed;
+            return new Recovery(healed, 0);
+        }
+        int restored = Math.min(((ItemEffect.RestoreMana) item.effect()).amount(), maxMana() - mana);
+        mana += restored;
+        return new Recovery(0, restored);
+    }
+
     public Recovery recover(int percent) {
         int healed = Math.min(maxHp() - hp, maxHp() * percent / 100);
         int restored = Math.min(maxMana() - mana, maxMana() * percent / 100);
@@ -144,6 +227,18 @@ public final class Hero {
 
     public Bag bag() {
         return bag;
+    }
+
+    public Weapon weapon() {
+        return weapon;
+    }
+
+    public Armor armor() {
+        return armor;
+    }
+
+    public List<Equipment> stash() {
+        return List.copyOf(stash);
     }
 
     public Attributes attributes() {
