@@ -6,12 +6,15 @@ import kairos.combat.Gear;
 import kairos.combat.Profile;
 import kairos.combat.Resource;
 
-public record HeroBuild(CharacterClass characterClass, int level, Tier weaponTier, Tier armorTier) {
+public record HeroBuild(CharacterClass characterClass, int level, Attributes attributes, Tier weaponTier, Tier armorTier) {
 
     private static final int BASIC_ATTACK_POWER = 10;
 
+    public HeroBuild(CharacterClass characterClass, int level, Tier weaponTier, Tier armorTier) {
+        this(characterClass, level, characterClass.attributesAt(level), weaponTier, armorTier);
+    }
+
     public Profile profile() {
-        Attributes attributes = characterClass.attributesAt(level);
         WeaponFamily weapon = characterClass.weapon();
         Gear gear = new Gear(
                 weapon.attack(weaponTier),
@@ -21,8 +24,8 @@ public record HeroBuild(CharacterClass characterClass, int level, Tier weaponTie
         return new Profile(
                 characterClass.nameKey(),
                 attributes,
-                maxHp(attributes),
-                maxMana(attributes),
+                maxHp(),
+                maxMana(),
                 characterClass.resource(),
                 gear,
                 BASIC_ATTACK_POWER,
@@ -30,11 +33,11 @@ public record HeroBuild(CharacterClass characterClass, int level, Tier weaponTie
                 HeroSkill.known(characterClass, level));
     }
 
-    private int maxHp(Attributes attributes) {
+    private int maxHp() {
         return 20 + 10 * level + 5 * attributes.vitality();
     }
 
-    private int maxMana(Attributes attributes) {
+    private int maxMana() {
         if (characterClass.resource() != Resource.MANA) {
             return 0;
         }

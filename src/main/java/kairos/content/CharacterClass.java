@@ -29,6 +29,10 @@ public enum CharacterClass {
         return base.plus(growth.times(level - 1));
     }
 
+    public Attributes growth() {
+        return growth;
+    }
+
     public WeaponFamily weapon() {
         return weapon;
     }
