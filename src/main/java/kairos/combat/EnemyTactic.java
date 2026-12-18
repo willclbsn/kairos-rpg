@@ -21,8 +21,30 @@ public final class EnemyTactic implements Tactic {
         List<Skill> skills = actor.profile().skills();
         int chance = own.boss() ? BOSS_SKILL_CHANCE : SKILL_CHANCE;
         if (!skills.isEmpty() && dice.chance(chance)) {
-            return new Action.UseSkill(dice.pick(skills), target);
+            Skill skill = dice.pick(skills);
+            if (worthUsing(skill, actor, target)) {
+                return new Action.UseSkill(skill, skill.reach() == Reach.SELF ? actor : target);
+            }
         }
         return new Action.Attack(target);
+    }
+
+    private static boolean worthUsing(Skill skill, Combatant actor, Combatant target) {
+        if (actor.has(Condition.SILENCE) && skill.magic()) {
+            return false;
+        }
+        if (skill.damaging()) {
+            return true;
+        }
+        return switch (skill.effect()) {
+            case SkillEffect.None none -> false;
+            case SkillEffect.Shift shift -> !alreadyShifted(skill.reach() == Reach.SELF ? actor : target, shift);
+            case SkillEffect.Inflict inflict -> !target.immuneTo(inflict.condition()) && !target.has(inflict.condition());
+            case SkillEffect.Ready ready -> !actor.holds(ready.stance());
+        };
+    }
+
+    private static boolean alreadyShifted(Combatant subject, SkillEffect.Shift shift) {
+        return Integer.signum(subject.level(shift.stat())) == Integer.signum(shift.levels());
     }
 }
