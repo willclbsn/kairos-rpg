@@ -98,6 +98,26 @@ class EnemyTypeTest {
         assertFalse(immune(EnemyType.WOLF, Condition.POISON));
     }
 
+    @Test
+    void victoriesPayTheBestiaryRewards() {
+        assertEquals(new Reward(12, 5, new Drop(Material.LEATHER, 30)), EnemyType.WOLF.reward());
+        assertEquals(new Reward(14, 4, new Drop(Material.HERB, 35)), EnemyType.FUNGUS.reward());
+        assertEquals(new Reward(40, 12, new Drop(Material.ORE, 60)), EnemyType.LIVING_ROCK.reward());
+        assertEquals(new Reward(24, 5), EnemyType.SPECTER.reward());
+        assertEquals(150, EnemyType.BOSS_1.reward().experience());
+        assertEquals(80, EnemyType.BOSS_1.reward().gold());
+    }
+
+    @Test
+    void onlyTheBanditStealsFromThoseWhoFlee() {
+        assertEquals(15, EnemyType.BANDIT.reward().theft());
+        for (EnemyType type : EnemyType.values()) {
+            if (type != EnemyType.BANDIT) {
+                assertEquals(0, type.reward().theft(), type.name());
+            }
+        }
+    }
+
     private static Skill skill(EnemyType type, int index) {
         return type.profile().skills().get(index);
     }
