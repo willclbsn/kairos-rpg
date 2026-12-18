@@ -2,5 +2,6 @@ package kairos.combat;
 
 public enum Reach {
     ONE,
-    ALL
+    ALL,
+    SELF
 }
