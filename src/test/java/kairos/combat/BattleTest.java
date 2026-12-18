@@ -9,8 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BattleTest {
 
@@ -104,6 +106,67 @@ class BattleTest {
         }
     }
 
+    @Test
+    void poisonCanFinishTheLastFoe() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        Combatant enemy = new Combatant(Fighters.target(1));
+        enemy.afflict(Condition.POISON);
+        BattleResult result = fight(Fighters.heroes(guard(), hero), Fighters.enemies(guard(), enemy), TestDice.steady());
+        assertEquals(Ending.VICTORY, result.ending());
+        assertEquals(1, result.rounds());
+        assertTrue(events.contains(new BattleEvent.PoisonDamage(enemy, 1)));
+        assertEquals(new BattleEvent.Fell(enemy), events.getLast());
+    }
+
+    @Test
+    void sleepingHeroLosesTheTurnAndTheCriticalWakeUpGivesTheFoeAnExtraAction() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        Combatant enemy = new Combatant(Fighters.target(20));
+        hero.afflict(Condition.SLEEP);
+        fight(Fighters.heroes(attack(), hero), Fighters.enemies(attack(), enemy), TestDice.steady());
+        assertEquals(new BattleEvent.ActionLost(hero, Condition.SLEEP), events.get(4));
+        assertSame(enemy, actors().getFirst());
+        assertTrue(events.contains(new BattleEvent.Recovered(hero, Condition.SLEEP)));
+        assertEquals(List.of(enemy, enemy, hero, enemy, hero), actors());
+    }
+
+    @Test
+    void levelsWearOffAtTheEndOfTheThirdRound() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        Combatant enemy = new Combatant(Fighters.target(100));
+        hero.shift(Stat.ATTACK, 1);
+        fight(Fighters.heroes(guard(), hero), Fighters.enemies(guard(), enemy), TestDice.steady());
+        int expired = events.indexOf(new BattleEvent.LevelExpired(hero, Stat.ATTACK));
+        assertTrue(expired > events.indexOf(new BattleEvent.RoundStarted(3)));
+        assertTrue(expired < events.indexOf(new BattleEvent.RoundStarted(4)));
+    }
+
+    @Test
+    void guardLastsUntilTheGuardsNextTurn() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        Combatant enemy = new Combatant(Fighters.target(15));
+        Tactic guardFirst = (actor, own, foes) -> actors().contains(actor) ? attack().choose(actor, own, foes) : guard().choose(actor, own, foes);
+        fight(Fighters.heroes(guardFirst, hero), Fighters.enemies(attack(), enemy), TestDice.steady());
+        List<Integer> heroDamage = events.stream()
+                .filter(event -> event instanceof BattleEvent.Damaged damaged && damaged.target() == hero)
+                .map(event -> ((BattleEvent.Damaged) event).amount())
+                .toList();
+        assertEquals(List.of(5, 10), heroDamage);
+    }
+
+    @Test
+    void everythingTemporaryEndsWithTheBattle() {
+        Combatant hero = new Combatant(Fighters.fighter());
+        Combatant enemy = new Combatant(Fighters.target(10));
+        hero.shift(Stat.DEFENSE, 2);
+        hero.afflict(Condition.SILENCE);
+        hero.assume(Stance.FOCUS);
+        fight(Fighters.heroes(attack(), hero), Fighters.enemies(attack(), enemy), TestDice.steady());
+        assertEquals(0, hero.level(Stat.DEFENSE));
+        assertFalse(hero.has(Condition.SILENCE));
+        assertFalse(hero.holds(Stance.FOCUS));
+    }
+
     private BattleResult fight(Side heroes, Side enemies, Dice dice) {
         return new Battle(heroes, enemies, new Resolver(dice), events::add).fight();
     }
@@ -117,6 +180,11 @@ class BattleTest {
 
     private static Tactic attack() {
         return (actor, own, foes) -> new Action.Attack(foes.living().getFirst());
+    }
+
+    private static Tactic guard() {
+        Skill guard = Fighters.effect("skill.warrior-2", Reach.SELF, new SkillEffect.Ready(Stance.GUARD));
+        return (actor, own, foes) -> new Action.UseSkill(guard, actor);
     }
 
     private static Tactic flee() {

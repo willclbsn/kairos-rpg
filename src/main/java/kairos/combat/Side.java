@@ -86,7 +86,7 @@ public final class Side {
                 .orElse(0);
     }
 
-    public void resetTp() {
-        members.forEach(Combatant::resetTp);
+    public void leaveBattle() {
+        members.forEach(Combatant::leaveBattle);
     }
 }

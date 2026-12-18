@@ -17,6 +17,9 @@ public sealed interface BattleEvent {
     record Acted(Combatant actor, Action action) implements BattleEvent {
     }
 
+    record ActionLost(Combatant actor, Condition condition) implements BattleEvent {
+    }
+
     record Damaged(Combatant target, int amount, boolean critical, Affinity affinity) implements BattleEvent {
     }
 
@@ -29,10 +32,37 @@ public sealed interface BattleEvent {
     record Reflected(Combatant target, Combatant attacker, int amount) implements BattleEvent {
     }
 
+    record Countered(Combatant defender, Combatant attacker) implements BattleEvent {
+    }
+
     record Healed(Combatant target, int amount) implements BattleEvent {
     }
 
     record ManaRestored(Combatant target, int amount) implements BattleEvent {
+    }
+
+    record LevelChanged(Combatant target, Stat stat, int level) implements BattleEvent {
+    }
+
+    record LevelExpired(Combatant target, Stat stat) implements BattleEvent {
+    }
+
+    record Afflicted(Combatant target, Condition condition) implements BattleEvent {
+    }
+
+    record Resisted(Combatant target, Condition condition) implements BattleEvent {
+    }
+
+    record Immune(Combatant target, Condition condition) implements BattleEvent {
+    }
+
+    record Recovered(Combatant target, Condition condition) implements BattleEvent {
+    }
+
+    record PoisonDamage(Combatant target, int amount) implements BattleEvent {
+    }
+
+    record Readied(Combatant actor, Stance stance) implements BattleEvent {
     }
 
     record EscapeFailed(Combatant actor) implements BattleEvent {

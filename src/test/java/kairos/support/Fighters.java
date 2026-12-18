@@ -8,9 +8,11 @@ import kairos.combat.Combatant;
 import kairos.combat.DamageType;
 import kairos.combat.Gear;
 import kairos.combat.Profile;
+import kairos.combat.Reach;
 import kairos.combat.Resource;
 import kairos.combat.Side;
 import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
 import kairos.combat.Tactic;
 
 import java.util.List;
@@ -52,6 +54,11 @@ public final class Fighters {
         return profile("enemy.wolf", 100, vitality, 0, Resource.NONE, 0, Affinities.none(), List.of());
     }
 
+    public static Profile withLuck(int luck) {
+        Attributes attributes = new Attributes(STRENGTH, MAGIC, 0, 0, luck);
+        return new Profile("class.warrior", attributes, 100, 0, Resource.NONE, Gear.NONE, ATTACK_POWER, Affinities.none(), List.of());
+    }
+
     public static Profile profile(String nameKey, int hp, int vitality, int agility, Resource resource, int maxMana,
                                   Affinities affinities, List<Skill> skills) {
         Attributes attributes = new Attributes(STRENGTH, MAGIC, vitality, agility, 0);
@@ -60,6 +67,10 @@ public final class Fighters {
 
     public static Affinities against(Affinity affinity, DamageType type) {
         return Affinities.none().with(affinity, type);
+    }
+
+    public static Skill effect(String nameKey, Reach reach, SkillEffect effect) {
+        return new Skill(nameKey, Resource.NONE, 0, DamageType.PHYSICAL, reach, 0, effect);
     }
 
     public static Side heroes(Tactic tactic, Combatant... members) {

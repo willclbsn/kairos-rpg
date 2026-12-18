@@ -1,18 +1,30 @@
 package kairos.ui;
 
 import kairos.combat.Action;
+import kairos.combat.Affinities;
 import kairos.combat.Affinity;
 import kairos.combat.Bag;
 import kairos.combat.BattleEvent;
 import kairos.combat.Combatant;
+import kairos.combat.Condition;
+import kairos.combat.DamageType;
+import kairos.combat.Item;
+import kairos.combat.ItemEffect;
+import kairos.combat.Reach;
 import kairos.combat.Resolver;
+import kairos.combat.Resource;
 import kairos.combat.Side;
+import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
+import kairos.combat.Stance;
+import kairos.combat.Stat;
 import kairos.content.CharacterClass;
 import kairos.content.EnemyType;
 import kairos.content.HeroBuild;
 import kairos.content.ItemType;
 import kairos.content.Tier;
 import kairos.i18n.Messages;
+import kairos.support.Fighters;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +34,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -68,7 +81,8 @@ class BattleScreenTest {
     @Test
     void areaSpellNeedsNoTarget() {
         Combatant mage = hero(CharacterClass.MAGE, 4);
-        Action action = screen("2\n6\n").choose(mage, party(mage, Bag.empty()), EnemyType.GOBLIN.group(3, null));
+        int index = mage.profile().skills().stream().map(Skill::nameKey).toList().indexOf("skill.mage-7") + 1;
+        Action action = screen("2\n" + index + "\n").choose(mage, party(mage, Bag.empty()), EnemyType.GOBLIN.group(3, null));
         assertEquals("skill.mage-7", assertInstanceOf(Action.UseSkill.class, action).skill().nameKey());
     }
 
@@ -111,6 +125,79 @@ class BattleScreenTest {
         assertTrue(text.contains("Lobo A e Lobo B aparecem!"));
         assertTrue(text.contains("[X][~] Guerreiro ataca Lobo A."));
         assertTrue(text.contains("Lobo A sofre 7 de dano. Fraqueza!"));
+    }
+
+    @Test
+    void selfSkillNeedsNoTarget() {
+        Skill guard = new Skill("skill.warrior-2", Resource.TP, 30, DamageType.PHYSICAL, Reach.SELF, 0, new SkillEffect.Ready(Stance.GUARD));
+        Combatant warrior = new Combatant(Fighters.profile("class.warrior", 100, 0, 0, Resource.TP, 0, Affinities.none(), List.of(guard)));
+        warrior.gainTp(30);
+        Action action = screen("2\n1\n").choose(warrior, party(warrior, Bag.empty()), EnemyType.WOLF.group(3, null));
+        assertSame(warrior, assertInstanceOf(Action.UseSkill.class, action).target());
+        assertTrue(text().contains("1 - Habilidade 2: metade do dano até o próximo turno, em você, 30 TP"));
+    }
+
+    @Test
+    void silenceBlocksSpells() {
+        Combatant mage = hero(CharacterClass.MAGE, 1);
+        mage.afflict(Condition.SILENCE);
+        Action action = screen("2\n1\n1\n").choose(mage, party(mage, Bag.empty()), EnemyType.BOAR.group(1, null));
+        assertInstanceOf(Action.Attack.class, action);
+        assertTrue(text().contains("[em silêncio]"));
+        assertTrue(text().contains("Em silêncio, não dá para usar magias."));
+    }
+
+    @Test
+    void cureIsRefusedWithoutTheCondition() {
+        Combatant warrior = hero(CharacterClass.WARRIOR, 1);
+        Item antidote = new Item("item.antidote", new ItemEffect.Cure(Set.of(Condition.POISON)));
+        Action action = screen("3\n1\n1\n").choose(warrior, party(warrior, Bag.empty().add(antidote, 1)), EnemyType.BOAR.group(1, null));
+        assertInstanceOf(Action.Attack.class, action);
+        assertTrue(text().contains("Antídoto x1: cura veneno [sem efeito]"));
+        assertTrue(text().contains("Esse item não tem efeito para você."));
+    }
+
+    @Test
+    void statusShowsLevelsConditionAndStances() {
+        Combatant warrior = hero(CharacterClass.WARRIOR, 1);
+        Side boar = EnemyType.BOAR.group(1, null);
+        warrior.shift(Stat.ATTACK, 1);
+        warrior.afflict(Condition.POISON);
+        warrior.assume(Stance.GUARD);
+        boar.living().getFirst().shift(Stat.AGILITY, -2);
+        screen("1\n").choose(warrior, party(warrior, Bag.empty()), boar);
+        assertTrue(text().contains("[ataque +1, veneno (3), em guarda]"));
+        assertTrue(text().contains("[agilidade -2]"));
+    }
+
+    @Test
+    void levelsAndConditionsAreNarrated() {
+        Combatant warrior = hero(CharacterClass.WARRIOR, 1);
+        Side heroes = party(warrior, Bag.empty());
+        Side boar = EnemyType.BOAR.group(1, null);
+        Combatant foe = boar.living().getFirst();
+        BattleScreen screen = screen("");
+        screen.record(new BattleEvent.Started(heroes, boar));
+        screen.record(new BattleEvent.TurnsLeft(heroes, 1, 0));
+        screen.record(new BattleEvent.ActionLost(warrior, Condition.SLEEP));
+        screen.record(new BattleEvent.LevelChanged(foe, Stat.AGILITY, -1));
+        screen.record(new BattleEvent.LevelExpired(foe, Stat.AGILITY));
+        screen.record(new BattleEvent.Afflicted(warrior, Condition.POISON));
+        screen.record(new BattleEvent.PoisonDamage(warrior, 10));
+        screen.record(new BattleEvent.Recovered(warrior, Condition.POISON));
+        screen.record(new BattleEvent.Resisted(foe, Condition.SLEEP));
+        screen.record(new BattleEvent.Readied(warrior, Stance.COUNTER));
+        screen.record(new BattleEvent.Countered(warrior, foe));
+        String text = text();
+        assertTrue(text.contains("[X] Guerreiro está dormindo e perde a vez."));
+        assertTrue(text.contains("Javali fica com agilidade -1."));
+        assertTrue(text.contains("Javali fica com agilidade normal de novo."));
+        assertTrue(text.contains("O veneno atinge Guerreiro."));
+        assertTrue(text.contains("O veneno tira 10 de vida de Guerreiro."));
+        assertTrue(text.contains("O veneno de Guerreiro passa."));
+        assertTrue(text.contains("Javali escapa do efeito."));
+        assertTrue(text.contains("Guerreiro se prepara para revidar."));
+        assertTrue(text.contains("Guerreiro revida!"));
     }
 
     private BattleScreen screen(String input) {

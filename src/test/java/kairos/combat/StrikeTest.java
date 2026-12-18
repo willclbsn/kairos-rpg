@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -142,5 +143,93 @@ class StrikeTest {
         new Strike(TestDice.steady()).hit(attacker, target, DamageType.PHYSICAL, 10, 0, events::add);
         assertEquals(0, target.hp());
         assertInstanceOf(BattleEvent.Fell.class, events.getLast());
+    }
+
+    @Test
+    void eachAttackLevelAddsAQuarterOfTheDamage() {
+        Combatant target = new Combatant(Fighters.target(100));
+        attacker.shift(Stat.ATTACK, 2);
+        new Strike(TestDice.steady()).hit(attacker, target, DamageType.PHYSICAL, 10, 0, events::add);
+        assertEquals(85, target.hp());
+    }
+
+    @Test
+    void eachDefenseLevelOfTheTargetTakesAQuarterOff() {
+        Combatant sturdy = new Combatant(Fighters.target(100));
+        Combatant exposed = new Combatant(Fighters.target(100));
+        sturdy.shift(Stat.DEFENSE, 2);
+        exposed.shift(Stat.DEFENSE, -2);
+        Strike strike = new Strike(TestDice.steady());
+        strike.hit(attacker, sturdy, DamageType.PHYSICAL, 10, 0, events::add);
+        strike.hit(attacker, exposed, DamageType.PHYSICAL, 10, 0, events::add);
+        assertEquals(95, sturdy.hp());
+        assertEquals(85, exposed.hp());
+    }
+
+    @Test
+    void guardHalvesTheDamage() {
+        Combatant target = new Combatant(Fighters.target(100));
+        target.assume(Stance.GUARD);
+        new Strike(TestDice.steady()).hit(attacker, target, DamageType.PHYSICAL, 10, 0, events::add);
+        assertEquals(95, target.hp());
+    }
+
+    @Test
+    void sleepingTargetsAreAlwaysHitCriticallyAndWakeUp() {
+        Combatant target = new Combatant(Fighters.target(100));
+        target.afflict(Condition.SLEEP);
+        Outcome outcome = new Strike(TestDice.unlucky()).hit(attacker, target, DamageType.PHYSICAL, 10, 0, events::add);
+        assertEquals(Outcome.EXTRA, outcome);
+        assertEquals(85, target.hp());
+        assertTrue(assertInstanceOf(BattleEvent.Damaged.class, events.getFirst()).critical());
+        assertEquals(new BattleEvent.Recovered(target, Condition.SLEEP), events.get(1));
+        assertFalse(target.has(Condition.SLEEP));
+    }
+
+    @Test
+    void spellsWakeSleepersWithoutCriticalHits() {
+        Combatant target = new Combatant(Fighters.target(100));
+        target.afflict(Condition.SLEEP);
+        Outcome outcome = new Strike(TestDice.unlucky()).hit(attacker, target, DamageType.FIRE, 10, 0, events::add);
+        assertEquals(Outcome.NORMAL, outcome);
+        assertEquals(90, target.hp());
+        assertFalse(target.has(Condition.SLEEP));
+    }
+
+    @Test
+    void eachAgilityLevelMovesTheHitChanceByTenPoints() {
+        Combatant slow = new Combatant(Fighters.agile(0));
+        Combatant fast = new Combatant(Fighters.agile(30));
+        Strike strike = new Strike(TestDice.steady());
+        slow.shift(Stat.AGILITY, 2);
+        assertEquals(55, strike.hitChance(slow, fast, 0));
+        fast.shift(Stat.AGILITY, 1);
+        assertEquals(50, strike.hitChance(slow, fast, 0));
+    }
+
+    @Test
+    void counterAnswersPhysicalHitsWithAPowerTwentyBlow() {
+        Combatant defender = new Combatant(Fighters.fighter());
+        defender.assume(Stance.COUNTER);
+        new Strike(TestDice.steady()).hit(attacker, defender, DamageType.PHYSICAL, 10, 0, events::add);
+        assertEquals(90, defender.hp());
+        assertEquals(80, attacker.hp());
+        assertEquals(new BattleEvent.Countered(defender, attacker), events.get(1));
+    }
+
+    @Test
+    void counterIgnoresSpells() {
+        Combatant defender = new Combatant(Fighters.fighter());
+        defender.assume(Stance.COUNTER);
+        new Strike(TestDice.steady()).hit(attacker, defender, DamageType.FIRE, 10, 0, events::add);
+        assertEquals(100, attacker.hp());
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void multiplierScalesTheDamage() {
+        Combatant target = new Combatant(Fighters.target(100));
+        new Strike(TestDice.steady()).hit(attacker, target, DamageType.FIRE, 10, 0, 2.0, events::add);
+        assertEquals(80, target.hp());
     }
 }

@@ -1,5 +1,7 @@
 package kairos.combat;
 
+import java.util.List;
+
 public final class Battle {
 
     private static final int MAX_ROUNDS = 100;
@@ -34,9 +36,12 @@ public final class Battle {
             if (ongoing()) {
                 phase(second, first);
             }
+            if (ongoing()) {
+                endRound();
+            }
         }
-        heroes.resetTp();
-        enemies.resetTp();
+        heroes.leaveBattle();
+        enemies.leaveBattle();
         return new BattleResult(ending(), rounds);
     }
 
@@ -46,10 +51,15 @@ public final class Battle {
 
     private void phase(Side actors, Side targets) {
         log.record(new BattleEvent.PhaseStarted(actors));
+        actors.living().forEach(Combatant::startTurn);
         Turns turns = new Turns(actors.baseTurns());
         while (turns.remain() && ongoing()) {
             Combatant actor = actors.nextActor();
             log.record(new BattleEvent.TurnsLeft(actors, turns.full(), turns.blinking()));
+            if (resolver.losesAction(actor, log)) {
+                turns.spend(Outcome.NORMAL);
+                continue;
+            }
             Action action = actors.tactic().choose(actor, actors, targets);
             log.record(new BattleEvent.Acted(actor, action));
             Outcome outcome = resolver.resolve(action, actor, actors, targets, log);
@@ -57,6 +67,28 @@ public final class Battle {
                 escaped = true;
             }
             turns.spend(outcome);
+        }
+    }
+
+    private void endRound() {
+        List<Side> sides = List.of(heroes, enemies);
+        for (Side side : sides) {
+            for (Combatant member : side.living()) {
+                if (member.has(Condition.POISON)) {
+                    int amount = member.poisonDamage();
+                    member.takeDamage(amount);
+                    log.record(new BattleEvent.PoisonDamage(member, amount));
+                    if (!member.alive()) {
+                        log.record(new BattleEvent.Fell(member));
+                    }
+                }
+            }
+        }
+        for (Side side : sides) {
+            for (Combatant member : side.living()) {
+                member.tickCondition().ifPresent(condition -> log.record(new BattleEvent.Recovered(member, condition)));
+                member.tickLevels().forEach(stat -> log.record(new BattleEvent.LevelExpired(member, stat)));
+            }
         }
     }
 
