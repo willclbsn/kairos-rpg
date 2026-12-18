@@ -10,7 +10,7 @@ Tudo roda no terminal, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Sem gastar ações, dá para comprar e vender na loja da vila, que repõe o estoque todo dia, tomar poções entre as lutas e trocar de arma e de armadura. Alguns inimigos deixam armas, que vão para o inventário e podem ser vendidas. Se o herói cair, a partida acaba. A masmorra vem a seguir e fecha a primeira etapa: uma base jogável que termina no primeiro chefe.
+Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Sem gastar ações, dá para comprar e vender na loja da vila, que repõe o estoque todo dia, tomar poções entre as lutas e trocar de arma e de armadura. Alguns inimigos deixam armas, que vão para o inventário e podem ser vendidas. A masmorra ocupa o dia inteiro: são três lutas seguidas, com chance de um baú depois de cada uma, e então o chefe, a menos que você saia antes. Se o herói cair, a partida acaba, e vencer o chefe dá a vitória. Isso fecha a primeira etapa, uma base do jogo que já dá para jogar do começo ao fim. A seguir vem o balanceamento dos números da etapa inteira.
 
 ## Como rodar
 
@@ -29,7 +29,7 @@ No Windows, troque `./mvnw` por `.\mvnw.cmd`. O `package` compila o jogo, roda o
 ./mvnw test
 ```
 
-Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja e o inventário), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra) e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja, o inventário e a masmorra), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra) e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
 
 ## Simulação de combate
 
@@ -58,10 +58,10 @@ src/main/java/kairos
 ├── Main.java    ponto de montagem da aplicação
 ├── combat       ações, turnos e batalhas
 ├── content      classes, habilidades, itens, inimigos e masmorras, como dados
-├── game         o herói, os dias, as atividades e os eventos, a loja e o Dice
+├── game         o herói, os dias, as atividades e os eventos, a loja, a masmorra e o Dice
 ├── i18n         Messages
 ├── sim          simulação de combate e arena de teste
-└── ui           Terminal, Style, os menus e as telas da partida, da loja, do inventário e de combate
+└── ui           Terminal, Style, os menus e as telas da partida, da loja, do inventário, de subida de nível, da masmorra e de combate
 ```
 
 Os textos do jogo ficam em `src/main/resources`, e os testes, em `src/test/java`, nos mesmos pacotes do código que testam.
