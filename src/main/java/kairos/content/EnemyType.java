@@ -41,6 +41,9 @@ import static kairos.content.Material.SILK;
 import static kairos.content.Rank.BOSS;
 import static kairos.content.Rank.COMMON;
 import static kairos.content.Rank.PACK;
+import static kairos.content.Tier.AVERAGE;
+import static kairos.content.WeaponFamily.DAGGER;
+import static kairos.content.WeaponFamily.SPEAR;
 
 public enum EnemyType {
     WOLF(18, new Attributes(5, 1, 3, 7, 3), 10, PACK, affinities(WEAK, FIRE),
@@ -52,7 +55,7 @@ public enum EnemyType {
             new Reward(14, 4, new Drop(HERB, 35)),
             effectSkill("skill.fungus-1", ONE, new Inflict(POISON, 40))),
     BANDIT(30, new Attributes(7, 2, 4, 6, 6), 10, COMMON, affinities(WEAK, LIGHTNING),
-            new Reward(20, 15).withTheft(15),
+            new Reward(20, 15, new Drop(new Weapon(DAGGER, AVERAGE), 5)).withTheft(15),
             effectSkill("skill.bandit-1", ONE, new Shift(AGILITY, -1))),
     GIANT_BAT(20, new Attributes(7, 2, 3, 10, 4), 10, PACK, affinities(WEAK, WIND),
             new Reward(15, 4),
@@ -66,7 +69,7 @@ public enum EnemyType {
     SKELETON(45, new Attributes(11, 1, 8, 4, 2), 14, COMMON, affinities(WEAK, FIRE).with(RESIST, ICE).immuneTo(POISON, SLEEP),
             new Reward(22, 6, new Drop(ORE, 25))),
     GOBLIN(30, new Attributes(8, 2, 5, 6, 5), 12, PACK, affinities(WEAK, ICE),
-            new Reward(14, 7)),
+            new Reward(14, 7, new Drop(new Weapon(SPEAR, AVERAGE), 5))),
     SPECTER(38, new Attributes(2, 11, 4, 7, 5), 6, COMMON, affinities(WEAK, FIRE, LIGHTNING).with(RESIST, PHYSICAL),
             new Reward(24, 5),
             damageSkill("skill.specter-1", ICE, 16),

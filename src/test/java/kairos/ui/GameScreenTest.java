@@ -1,13 +1,18 @@
 package kairos.ui;
 
 import kairos.combat.Attribute;
+import kairos.content.Armor;
 import kairos.content.CharacterClass;
 import kairos.content.Material;
+import kairos.content.Tier;
+import kairos.content.Weapon;
+import kairos.content.WeaponFamily;
 import kairos.game.Activity;
 import kairos.game.Dice;
 import kairos.game.Event;
 import kairos.game.Location;
 import kairos.game.Lodging;
+import kairos.game.Service;
 import kairos.i18n.Messages;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
@@ -19,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -122,7 +128,7 @@ class GameScreenTest {
 
     @Test
     void endingTheDayEarlyAsksFirst() {
-        play("1\n7\n0\n7\n1\n2\n0\n1\n", TestDice.lucky());
+        play("1\n8\n0\n8\n1\n2\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("Ainda restam 3 ações. Encerrar o dia mesmo assim?"));
         assertTrue(text.contains("=== Dia 2 ==="));
@@ -130,7 +136,7 @@ class GameScreenTest {
 
     @Test
     void theTavernIsRefusedWithoutGold() {
-        play("1\n" + "7\n1\n1\n".repeat(5) + "7\n1\n1\n2\n0\n1\n", TestDice.lucky());
+        play("1\n" + "8\n1\n1\n".repeat(5) + "8\n1\n1\n2\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("1 - Taverna: recupera toda a vida, 10 de ouro [sem ouro]"));
         assertTrue(text.contains(MESSAGES.get("error.no-gold")));
@@ -139,8 +145,62 @@ class GameScreenTest {
 
     @Test
     void magesSeeTheirManaWhenItIsRecovered() {
-        play("2\n7\n1\n1\n0\n1\n", TestDice.lucky());
+        play("2\n8\n1\n1\n0\n1\n", TestDice.lucky());
         assertTrue(text().contains("1 - Taverna: recupera toda a vida e a mana, 10 de ouro"));
+    }
+
+    @Test
+    void theVillageShopTradesWithoutSpendingActions() {
+        play("1\n1\n2\n1\n1\n0\n2\n1\n0\n0\n0\n1\n", TestDice.lucky());
+        String text = text();
+        assertTrue(text.contains("2 - Loja (não gasta ações)"));
+        assertTrue(text.contains("Loja | Ouro 50"));
+        assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 5"));
+        assertTrue(text.contains("22 - Espada Boa (+10 de ataque): 220 de ouro, resta 1 [nível 5]"));
+        assertTrue(text.contains("24 - Armadura Média (+5 de defesa): 80 de ouro, resta 1 [sem ouro]"));
+        assertTrue(text.contains("Você compra Poção de Vida Pequena por 15 de ouro."));
+        assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 4"));
+        assertTrue(text.contains("1 - Poção de Vida Pequena x3: 7 de ouro"));
+        assertTrue(text.contains("Você vende Poção de Vida Pequena por 7 de ouro."));
+        assertTrue(text.contains("Guerreiro nível 1 (XP 0/50) | Vida 70/70 | Ouro 42 | Ações 3/3"));
+    }
+
+    @Test
+    void boughtGearCanBeEquippedRightAway() {
+        play("1\n1\n1\n1\n2\n1\n21\n1\n0\n0\n7\n0\n0\n1\n", TestDice.rolling(95));
+        String text = text();
+        assertTrue(text.contains("Você compra Espada Média por 90 de ouro."));
+        assertTrue(text.contains("Equipar Espada Média agora?"));
+        assertTrue(text.contains("Você equipa Espada Média."));
+        assertTrue(text.contains("Equipado: Espada Média (+6 de ataque) e Armadura Ruim (+2 de defesa)"));
+        assertTrue(text.contains("Equipamentos guardados\n2 - Espada Ruim x1: +3 de ataque"));
+    }
+
+    @Test
+    void potionsWorkFromTheInventoryWhileTheyHelp() {
+        play("1\n4\n1\n7\n1\n1\n0\n0\n1\n", TestDice.rolling(95));
+        String text = text();
+        assertTrue(text.contains("7 - Inventário"));
+        assertTrue(text.contains("8 - Encerrar o dia"));
+        assertTrue(text.contains("Vida 56/70 | Ouro 50"));
+        assertTrue(text.contains("1 - Poção de Vida Pequena x2: recupera 30 de vida\n"));
+        assertTrue(text.contains("Você usa Poção de Vida Pequena.\n  Recupera 14 de vida."));
+        assertTrue(text.contains("1 - Poção de Vida Pequena x1: recupera 30 de vida [sem efeito]"));
+        assertTrue(text.contains(MESSAGES.get("error.no-effect")));
+    }
+
+    @Test
+    void battleItemsWaitForBattles() {
+        play("1\n1\n1\n7\n2\n0\n0\n1\n", TestDice.rolling(65));
+        String text = text();
+        assertTrue(text.contains("2 - Antídoto x1: cura veneno [só em combate]"));
+        assertTrue(text.contains(MESSAGES.get("error.battle-only")));
+    }
+
+    @Test
+    void droppedGearGoesToTheInventory() {
+        play("1\n4\n1\n" + "1\n".repeat(80), TestDice.script(0, 90, 0));
+        assertTrue(text().contains("  Você encontra: Adaga Média (vai para o inventário)."));
     }
 
     @Test
@@ -178,6 +238,23 @@ class GameScreenTest {
         for (CharacterClass characterClass : CharacterClass.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(characterClass.nameKey() + ".description"), characterClass.name());
         }
+        for (Service service : Service.values()) {
+            assertDoesNotThrow(() -> MESSAGES.get(service.nameKey()), service.name());
+        }
+    }
+
+    @Test
+    void gearNamesFollowTheTierAndTheGender() {
+        Wording wording = new Wording(MESSAGES);
+        assertEquals("Espada Média", wording.equipment(new Weapon(WeaponFamily.SWORD, Tier.AVERAGE)));
+        assertEquals("Cajado Médio", wording.equipment(new Weapon(WeaponFamily.STAFF, Tier.AVERAGE)));
+        assertEquals("Cajado Ótimo", wording.equipment(new Weapon(WeaponFamily.STAFF, Tier.GREAT)));
+        assertEquals("Maça Ótima", wording.equipment(new Weapon(WeaponFamily.MACE, Tier.GREAT)));
+        assertEquals("Lança Boa", wording.equipment(new Weapon(WeaponFamily.SPEAR, Tier.GOOD)));
+        assertEquals("Armadura Ruim", wording.equipment(new Armor(Tier.POOR)));
+        assertEquals("+3 de magia, +1 de ataque", wording.bonus(new Weapon(WeaponFamily.STAFF, Tier.AVERAGE)));
+        assertEquals("+4 de ataque, +10% de crítico", wording.bonus(new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE)));
+        assertEquals("+14 de defesa", wording.bonus(new Armor(Tier.GREAT)));
     }
 
     private void play(String input, Dice dice) {

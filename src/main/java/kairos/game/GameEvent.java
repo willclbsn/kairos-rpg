@@ -2,6 +2,7 @@ package kairos.game;
 
 import kairos.combat.Ending;
 import kairos.combat.Item;
+import kairos.content.Equipment;
 import kairos.content.Material;
 
 public sealed interface GameEvent {
@@ -27,6 +28,9 @@ public sealed interface GameEvent {
     record MaterialsSold(Material material, int count, int gold) implements GameEvent {
     }
 
+    record EquipmentFound(Equipment equipment) implements GameEvent {
+    }
+
     record HealthLost(int amount) implements GameEvent {
     }
 
@@ -46,5 +50,17 @@ public sealed interface GameEvent {
     }
 
     record NightSpent(Lodging lodging) implements GameEvent {
+    }
+
+    record Bought(Ware ware, int gold) implements GameEvent {
+    }
+
+    record Sold(Ware ware, int gold) implements GameEvent {
+    }
+
+    record ItemUsed(Item item) implements GameEvent {
+    }
+
+    record Equipped(Equipment equipment) implements GameEvent {
     }
 }

@@ -1,4 +1,4 @@
 package kairos.content;
 
-public record Drop(Material material, int chance) {
+public record Drop(Loot loot, int chance) {
 }

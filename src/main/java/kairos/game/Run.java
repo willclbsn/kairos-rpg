@@ -11,9 +11,14 @@ import kairos.combat.Side;
 import kairos.combat.Tactic;
 import kairos.content.Drop;
 import kairos.content.EnemyType;
+import kairos.content.Equipment;
+import kairos.content.ItemType;
+import kairos.content.Loot;
 import kairos.content.Material;
 import kairos.content.Reward;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class Run {
@@ -24,6 +29,7 @@ public final class Run {
     private final Dice dice;
     private final Tactic tactic;
     private final BattleLog battleLog;
+    private final Shop shop;
     private int day = 1;
     private int actionsLeft = ACTIONS_PER_DAY;
 
@@ -32,6 +38,7 @@ public final class Run {
         this.dice = dice;
         this.tactic = tactic;
         this.battleLog = battleLog;
+        this.shop = new Shop(hero.characterClass());
     }
 
     public boolean over() {
@@ -67,11 +74,82 @@ public final class Run {
         recover(lodging.percent(), log);
         day++;
         actionsLeft = ACTIONS_PER_DAY;
+        shop.restock();
         log.record(new GameEvent.DayStarted(day));
+    }
+
+    public boolean canBuy(Ware ware) {
+        return !over() && shop.left(ware) > 0 && !shop.locked(ware, hero.level()) && hero.canPay(ware.price());
+    }
+
+    public void buy(Ware ware, GameLog log) {
+        if (!canBuy(ware)) {
+            throw new IllegalStateException("Cannot buy " + ware + " now");
+        }
+        shop.take(ware);
+        hero.pay(ware.price());
+        switch (ware) {
+            case Ware.Consumable consumable -> hero.bag().add(consumable.type().item(), 1);
+            case Ware.Gear gear -> hero.store(gear.equipment());
+        }
+        log.record(new GameEvent.Bought(ware, ware.price()));
+    }
+
+    public List<Ware> belongings() {
+        List<Ware> wares = new ArrayList<>();
+        for (Item item : hero.bag().items()) {
+            ItemType.of(item).map(Ware.Consumable::new).ifPresent(wares::add);
+        }
+        hero.stash().stream().distinct().map(Ware.Gear::new).forEach(wares::add);
+        return wares;
+    }
+
+    public int owned(Ware ware) {
+        return switch (ware) {
+            case Ware.Consumable consumable -> hero.bag().count(consumable.type().item());
+            case Ware.Gear gear -> Collections.frequency(hero.stash(), gear.equipment());
+        };
+    }
+
+    public boolean canSell(Ware ware) {
+        return !over() && ware.sellable() && owned(ware) > 0;
+    }
+
+    public void sell(Ware ware, GameLog log) {
+        if (!canSell(ware)) {
+            throw new IllegalStateException("Cannot sell " + ware + " now");
+        }
+        switch (ware) {
+            case Ware.Consumable consumable -> hero.bag().take(consumable.type().item());
+            case Ware.Gear gear -> hero.discard(gear.equipment());
+        }
+        hero.earn(ware.salePrice());
+        log.record(new GameEvent.Sold(ware, ware.salePrice()));
+    }
+
+    public void use(Item item, GameLog log) {
+        if (over()) {
+            throw new IllegalStateException("The run is over");
+        }
+        Hero.Recovery recovery = hero.use(item);
+        log.record(new GameEvent.ItemUsed(item));
+        log.record(new GameEvent.Recovered(recovery.hp(), recovery.mana()));
+    }
+
+    public void equip(Equipment equipment, GameLog log) {
+        if (over()) {
+            throw new IllegalStateException("The run is over");
+        }
+        hero.equip(equipment);
+        log.record(new GameEvent.Equipped(equipment));
     }
 
     public Hero hero() {
         return hero;
+    }
+
+    public Shop shop() {
+        return shop;
     }
 
     public int day() {
@@ -92,7 +170,7 @@ public final class Run {
                 log.record(new GameEvent.ItemFound(item));
             }
             case Effect.Recover recover -> recover(recover.percent(), log);
-            case Effect.Collect collect -> sell(collect.material(), dice.between(collect.min(), collect.max()), log);
+            case Effect.Collect collect -> sellMaterials(collect.material(), dice.between(collect.min(), collect.max()), log);
             case Effect.Setback setback -> {
                 int lost = hero.lose(setback.percent());
                 if (lost > 0) {
@@ -139,10 +217,22 @@ public final class Run {
                 }
             }
             if (found > 0) {
-                sell(drop.material(), found, log);
+                pickUp(drop.loot(), found, log);
             }
         }
         gainExperience(reward.experience() * defeated, log);
+    }
+
+    private void pickUp(Loot loot, int count, GameLog log) {
+        switch (loot) {
+            case Material material -> sellMaterials(material, count, log);
+            case Equipment equipment -> {
+                for (int found = 0; found < count; found++) {
+                    hero.store(equipment);
+                    log.record(new GameEvent.EquipmentFound(equipment));
+                }
+            }
+        }
     }
 
     private void payToll(Reward reward, GameLog log) {
@@ -158,7 +248,7 @@ public final class Run {
         log.record(new GameEvent.GoldGained(amount));
     }
 
-    private void sell(Material material, int count, GameLog log) {
+    private void sellMaterials(Material material, int count, GameLog log) {
         int gold = count * material.price();
         hero.earn(gold);
         log.record(new GameEvent.MaterialsSold(material, count, gold));

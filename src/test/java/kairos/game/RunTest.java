@@ -4,23 +4,32 @@ import kairos.combat.Action;
 import kairos.combat.BattleLog;
 import kairos.combat.Ending;
 import kairos.combat.Tactic;
+import kairos.content.Armor;
 import kairos.content.CharacterClass;
 import kairos.content.ItemType;
 import kairos.content.Material;
+import kairos.content.Tier;
+import kairos.content.Weapon;
+import kairos.content.WeaponFamily;
 import kairos.game.GameEvent.BattleEnded;
+import kairos.game.GameEvent.Bought;
 import kairos.game.GameEvent.BountyPaid;
 import kairos.game.GameEvent.DayStarted;
 import kairos.game.GameEvent.Died;
+import kairos.game.GameEvent.EquipmentFound;
+import kairos.game.GameEvent.Equipped;
 import kairos.game.GameEvent.EventDrawn;
 import kairos.game.GameEvent.ExperienceGained;
 import kairos.game.GameEvent.GoldGained;
 import kairos.game.GameEvent.GoldStolen;
 import kairos.game.GameEvent.HealthLost;
 import kairos.game.GameEvent.ItemFound;
+import kairos.game.GameEvent.ItemUsed;
 import kairos.game.GameEvent.LevelReached;
 import kairos.game.GameEvent.MaterialsSold;
 import kairos.game.GameEvent.NightSpent;
 import kairos.game.GameEvent.Recovered;
+import kairos.game.GameEvent.Sold;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
 
@@ -218,6 +227,100 @@ class RunTest {
         assertEquals(List.of(drawn(Activity.GUILD_MISSION, 1), new GoldGained(30), new ExperienceGained(10)), outcome(Activity.GUILD_MISSION, 60));
         assertEquals(List.of(drawn(Activity.GUILD_MISSION, 2), new GoldGained(20)), outcome(Activity.GUILD_MISSION, 80));
         assertEquals(List.of(drawn(Activity.GUILD_MISSION, 3), new HealthLost(10)), outcome(Activity.GUILD_MISSION, 90));
+    }
+
+    @Test
+    void banditsSometimesLeaveTheirDagger() {
+        Run run = run(TestDice.script(0, 90, 0));
+        run.perform(Activity.EXPLORE_FOREST, events::add);
+        Weapon dagger = new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE);
+        assertTrue(events.contains(new EquipmentFound(dagger)));
+        assertEquals(List.of(dagger), run.hero().stash());
+    }
+
+    @Test
+    void buyingSpendsGoldButNoActions() {
+        Run run = run(TestDice.lucky());
+        Ware potion = new Ware.Consumable(ItemType.SMALL_HEALTH_POTION);
+        run.buy(potion, events::add);
+        assertEquals(List.of(new Bought(potion, 15)), events);
+        assertEquals(35, run.hero().gold());
+        assertEquals(3, run.hero().bag().count(ItemType.SMALL_HEALTH_POTION.item()));
+        assertEquals(4, run.shop().left(potion));
+        assertEquals(3, run.actionsLeft());
+    }
+
+    @Test
+    void boughtGearWaitsInTheStashUntilEquipped() {
+        Run run = run(TestDice.lucky());
+        run.hero().earn(30);
+        Armor average = new Armor(Tier.AVERAGE);
+        run.buy(new Ware.Gear(average), events::add);
+        assertEquals(List.of(average), run.hero().stash());
+        assertEquals(new Armor(Tier.POOR), run.hero().armor());
+        run.equip(average, events::add);
+        assertEquals(new Equipped(average), events.getLast());
+        assertEquals(average, run.hero().armor());
+        assertEquals(List.of(new Armor(Tier.POOR)), run.hero().stash());
+    }
+
+    @Test
+    void theShopRefusesWhatIsTooExpensiveOrSoldOutUntilTheNextDay() {
+        Run run = run(TestDice.lucky());
+        Ware large = new Ware.Consumable(ItemType.LARGE_HEALTH_POTION);
+        assertFalse(run.canBuy(large));
+        run.hero().earn(200);
+        run.buy(large, events::add);
+        assertFalse(run.canBuy(large));
+        assertThrows(IllegalStateException.class, () -> run.buy(large, events::add));
+        run.spendNight(Lodging.CAMP, events::add);
+        assertTrue(run.canBuy(large));
+    }
+
+    @Test
+    void goodGearWaitsForLevelFive() {
+        Run run = run(TestDice.lucky());
+        run.hero().earn(500);
+        Ware sword = new Ware.Gear(new Weapon(WeaponFamily.SWORD, Tier.GOOD));
+        assertFalse(run.canBuy(sword));
+        run.hero().gainExperience(500);
+        assertEquals(5, run.hero().level());
+        assertTrue(run.canBuy(sword));
+    }
+
+    @Test
+    void sellingPaysHalfThePrice() {
+        Run run = run(TestDice.lucky());
+        Weapon dagger = new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE);
+        run.hero().store(dagger);
+        Ware potion = new Ware.Consumable(ItemType.SMALL_HEALTH_POTION);
+        Ware gear = new Ware.Gear(dagger);
+        assertEquals(List.of(potion, gear), run.belongings());
+        assertEquals(2, run.owned(potion));
+        run.sell(potion, events::add);
+        run.sell(gear, events::add);
+        assertEquals(List.of(new Sold(potion, 7), new Sold(gear, 45)), events);
+        assertEquals(102, run.hero().gold());
+        assertEquals(List.of(potion), run.belongings());
+        assertEquals(1, run.owned(potion));
+    }
+
+    @Test
+    void greatGearAndWhatTheHeroLacksCannotBeSold() {
+        Run run = run(TestDice.lucky());
+        Weapon mace = new Weapon(WeaponFamily.MACE, Tier.GREAT);
+        run.hero().store(mace);
+        assertFalse(run.canSell(new Ware.Gear(mace)));
+        assertFalse(run.canSell(new Ware.Consumable(ItemType.ANTIDOTE)));
+        assertThrows(IllegalStateException.class, () -> run.sell(new Ware.Gear(mace), events::add));
+    }
+
+    @Test
+    void potionsCanBeDrunkBetweenFights() {
+        Run run = run(TestDice.lucky());
+        run.hero().lose(50);
+        run.use(ItemType.SMALL_HEALTH_POTION.item(), events::add);
+        assertEquals(List.of(new ItemUsed(ItemType.SMALL_HEALTH_POTION.item()), new Recovered(30, 0)), events);
     }
 
     private List<GameEvent> outcome(Activity activity, int roll) {

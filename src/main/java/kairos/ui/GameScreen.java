@@ -11,6 +11,7 @@ import kairos.game.Hero;
 import kairos.game.Location;
 import kairos.game.Lodging;
 import kairos.game.Run;
+import kairos.game.Service;
 import kairos.i18n.Messages;
 
 import java.util.ArrayList;
@@ -28,12 +29,18 @@ public final class GameScreen {
     private final Messages messages;
     private final Style style;
     private final Dice dice;
+    private final Wording wording;
+    private final ShopScreen shop;
+    private final InventoryScreen inventory;
 
     public GameScreen(Terminal terminal, Messages messages, Style style, Dice dice) {
         this.terminal = terminal;
         this.messages = messages;
         this.style = style;
         this.dice = dice;
+        this.wording = new Wording(messages);
+        this.shop = new ShopScreen(terminal, messages, style, wording);
+        this.inventory = new InventoryScreen(terminal, messages, style, wording);
     }
 
     public void play() {
@@ -76,7 +83,8 @@ public final class GameScreen {
     private void explore(Run run) {
         showDay(run.day());
         Location[] locations = Location.values();
-        int endDay = locations.length + 1;
+        int bag = locations.length + 1;
+        int endDay = locations.length + 2;
         while (true) {
             if (run.over()) {
                 return;
@@ -89,8 +97,9 @@ public final class GameScreen {
             terminal.show(status(run));
             for (int i = 0; i < locations.length; i++) {
                 String line = option(i + 1, messages.get(locations[i].nameKey()));
-                terminal.show(locations[i].activities().isEmpty() ? style.muted(line + " " + messages.get("tag.coming-soon")) : line);
+                terminal.show(open(locations[i]) ? line : style.muted(line + " " + messages.get("tag.coming-soon")));
             }
+            terminal.show(option(bag, messages.get("game.inventory")));
             terminal.show(option(endDay, messages.get("game.end-day")));
             terminal.show(option(BACK, messages.get("game.quit")));
             int choice = read(BACK, endDay);
@@ -98,6 +107,8 @@ public final class GameScreen {
                 if (confirm(messages.get("game.confirm-quit"))) {
                     return;
                 }
+            } else if (choice == bag) {
+                inventory.open(run, this::record);
             } else if (choice == endDay) {
                 if (confirm(messages.get("game.confirm-end-day", run.actionsLeft()))) {
                     spendNight(run);
@@ -108,9 +119,14 @@ public final class GameScreen {
         }
     }
 
+    private boolean open(Location location) {
+        return !location.activities().isEmpty() || !location.services().isEmpty();
+    }
+
     private void visit(Run run, Location location) {
         List<Activity> activities = location.activities();
-        if (activities.isEmpty()) {
+        List<Service> services = location.services();
+        if (!open(location)) {
             terminal.show(messages.get("menu.unavailable"));
             return;
         }
@@ -121,9 +137,16 @@ public final class GameScreen {
             String line = option(i + 1, messages.get("game.activity-line", messages.get(activity.nameKey()), activity.cost()));
             terminal.show(run.canPerform(activity) ? line : style.muted(line + " " + messages.get("tag.no-actions")));
         }
+        for (int i = 0; i < services.size(); i++) {
+            terminal.show(option(activities.size() + i + 1, messages.get("game.service-line", messages.get(services.get(i).nameKey()))));
+        }
         terminal.show(option(BACK, messages.get("menu.back")));
-        int choice = read(BACK, activities.size());
+        int choice = read(BACK, activities.size() + services.size());
         if (choice == BACK) {
+            return;
+        }
+        if (choice > activities.size()) {
+            serve(run, services.get(choice - activities.size() - 1));
             return;
         }
         Activity activity = activities.get(choice - 1);
@@ -134,6 +157,12 @@ public final class GameScreen {
         run.perform(activity, this::record);
         if (!run.over()) {
             distribute(run.hero());
+        }
+    }
+
+    private void serve(Run run, Service service) {
+        switch (service) {
+            case SHOP -> shop.open(run, this::record);
         }
     }
 
@@ -222,6 +251,7 @@ public final class GameScreen {
             case GameEvent.ItemFound found -> terminal.show(messages.get("game.item", messages.get(found.item().nameKey())));
             case GameEvent.MaterialsSold sold -> terminal.show(messages.get("game.materials",
                     messages.get(sold.material().nameKey(), sold.count()), sold.gold()));
+            case GameEvent.EquipmentFound found -> terminal.show(messages.get("game.equipment", wording.equipment(found.equipment())));
             case GameEvent.HealthLost lost -> terminal.show(messages.get("game.health-lost", lost.amount()));
             case GameEvent.Recovered recovered -> terminal.show(recoveredText(recovered));
             case GameEvent.BattleEnded ended -> {
@@ -236,6 +266,10 @@ public final class GameScreen {
                 terminal.show(messages.get("game.died", died.day(), died.level()));
             }
             case GameEvent.NightSpent spent -> terminal.show(messages.get(spent.lodging().nameKey() + ".night"));
+            case GameEvent.Bought bought -> terminal.show(messages.get("shop.bought", wording.ware(bought.ware()), bought.gold()));
+            case GameEvent.Sold sold -> terminal.show(messages.get("shop.sold", wording.ware(sold.ware()), sold.gold()));
+            case GameEvent.ItemUsed used -> terminal.show(messages.get("game.used", messages.get(used.item().nameKey())));
+            case GameEvent.Equipped equipped -> terminal.show(messages.get("game.equipped", wording.equipment(equipped.equipment())));
         }
     }
 
@@ -245,6 +279,9 @@ public final class GameScreen {
         }
         if (recovered.mana() == 0) {
             return messages.get("game.recovered", recovered.hp());
+        }
+        if (recovered.hp() == 0) {
+            return messages.get("game.recovered-only-mana", recovered.mana());
         }
         return messages.get("game.recovered-mana", recovered.hp(), recovered.mana());
     }

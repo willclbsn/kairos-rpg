@@ -12,6 +12,8 @@ import kairos.game.Dice;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -106,6 +108,13 @@ class EnemyTypeTest {
         assertEquals(new Reward(24, 5), EnemyType.SPECTER.reward());
         assertEquals(150, EnemyType.BOSS_1.reward().experience());
         assertEquals(80, EnemyType.BOSS_1.reward().gold());
+    }
+
+    @Test
+    void banditsAndGoblinsMayLeaveAnAverageWeapon() {
+        assertEquals(List.of(new Drop(new Weapon(WeaponFamily.DAGGER, Tier.AVERAGE), 5)), EnemyType.BANDIT.reward().drops());
+        assertEquals(List.of(new Drop(new Weapon(WeaponFamily.SPEAR, Tier.AVERAGE), 5)), EnemyType.GOBLIN.reward().drops());
+        assertEquals(List.of(), EnemyType.BOSS_1.reward().drops());
     }
 
     @Test
