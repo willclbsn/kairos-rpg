@@ -10,7 +10,7 @@ Tudo roda no terminal, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino e na taverna, ganha experiência e níveis e escolhe onde passar a noite. Explorar com lutas, a loja e a masmorra vêm a seguir e fecham a primeira etapa: uma base jogável que termina no primeiro chefe.
+Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Se o herói cair, a partida acaba. A loja e a masmorra vêm a seguir e fecham a primeira etapa: uma base jogável que termina no primeiro chefe.
 
 ## Como rodar
 

@@ -10,7 +10,7 @@ Everything runs in the terminal, on purpose.
 
 ## Status
 
-Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground and the tavern, gain experience and levels, and choose where to spend the night. Exploring with fights, the shop and the dungeon come next, closing the first stage: a playable base that ends at the first boss.
+Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground, the tavern, the forest and the guild, fight what you find, earn experience, gold and levels, and choose where to spend the night. If your hero falls, the game is over. The shop and the dungeon come next, closing the first stage: a playable base that ends at the first boss.
 
 ## How to run
 
