@@ -3,6 +3,7 @@ package kairos.game;
 import kairos.combat.Attribute;
 import kairos.combat.Attributes;
 import kairos.combat.Bag;
+import kairos.combat.Combatant;
 import kairos.combat.Profile;
 import kairos.content.CharacterClass;
 import kairos.content.HeroBuild;
@@ -43,6 +44,19 @@ public final class Hero {
 
     public Profile profile() {
         return new HeroBuild(characterClass, level, attributes, weaponTier, armorTier).profile();
+    }
+
+    public Combatant fighter() {
+        return new Combatant(profile(), hp, mana);
+    }
+
+    public void afterBattle(Combatant fighter) {
+        hp = fighter.hp();
+        mana = fighter.mana();
+    }
+
+    public boolean alive() {
+        return hp > 0;
     }
 
     public int maxHp() {

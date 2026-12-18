@@ -172,4 +172,14 @@ class CombatantTest {
         assertEquals(Optional.empty(), warrior.condition());
         assertFalse(warrior.holds(Stance.FOCUS));
     }
+
+    @Test
+    void fightersCanStartHurtButWithinTheirLimits() {
+        Combatant hurt = new Combatant(Fighters.fighter(Resource.MANA, 40), 30, 12);
+        assertEquals(30, hurt.hp());
+        assertEquals(12, hurt.mana());
+        Combatant clamped = new Combatant(Fighters.fighter(Resource.MANA, 40), 500, -3);
+        assertEquals(100, clamped.hp());
+        assertEquals(0, clamped.mana());
+    }
 }

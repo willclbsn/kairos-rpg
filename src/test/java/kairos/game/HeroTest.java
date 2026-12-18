@@ -2,6 +2,7 @@ package kairos.game;
 
 import kairos.combat.Attribute;
 import kairos.combat.Attributes;
+import kairos.combat.Combatant;
 import kairos.content.CharacterClass;
 import kairos.content.ItemType;
 import org.junit.jupiter.api.Test;
@@ -118,5 +119,20 @@ class HeroTest {
         assertEquals(0, hero.gold());
         assertFalse(hero.canPay(1));
         assertThrows(IllegalStateException.class, () -> hero.pay(1));
+    }
+
+    @Test
+    void battlesStartAndEndWithTheHerosOwnHealthAndMana() {
+        Hero hero = Hero.start(CharacterClass.MAGE);
+        hero.lose(50);
+        Combatant fighter = hero.fighter();
+        assertEquals(25, fighter.hp());
+        assertEquals(46, fighter.mana());
+        fighter.takeDamage(10);
+        hero.afterBattle(fighter);
+        assertEquals(15, hero.hp());
+        fighter.takeDamage(20);
+        hero.afterBattle(fighter);
+        assertFalse(hero.alive());
     }
 }

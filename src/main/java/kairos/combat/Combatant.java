@@ -26,9 +26,13 @@ public final class Combatant {
     private int conditionRounds;
 
     public Combatant(Profile profile) {
+        this(profile, profile.maxHp(), profile.maxMana());
+    }
+
+    public Combatant(Profile profile, int hp, int mana) {
         this.profile = profile;
-        this.hp = profile.maxHp();
-        this.mana = profile.maxMana();
+        this.hp = Math.clamp(hp, 0, profile.maxHp());
+        this.mana = Math.clamp(mana, 0, profile.maxMana());
     }
 
     public Profile profile() {
