@@ -1,0 +1,256 @@
+package kairos.ui;
+
+import kairos.combat.Attribute;
+import kairos.combat.Attributes;
+import kairos.content.CharacterClass;
+import kairos.game.Activity;
+import kairos.game.Dice;
+import kairos.game.GameEvent;
+import kairos.game.Hero;
+import kairos.game.Location;
+import kairos.game.Lodging;
+import kairos.game.Run;
+import kairos.i18n.Messages;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public final class GameScreen {
+
+    private static final List<CharacterClass> PLAYABLE = List.of(CharacterClass.WARRIOR, CharacterClass.MAGE);
+    private static final int BACK = 0;
+    private static final int YES = 1;
+    private static final int FULL = 100;
+
+    private final Terminal terminal;
+    private final Messages messages;
+    private final Style style;
+    private final Dice dice;
+
+    public GameScreen(Terminal terminal, Messages messages, Style style, Dice dice) {
+        this.terminal = terminal;
+        this.messages = messages;
+        this.style = style;
+        this.dice = dice;
+    }
+
+    public void play() {
+        try {
+            Optional<CharacterClass> chosen = chooseClass();
+            if (chosen.isPresent()) {
+                explore(new Run(Hero.start(chosen.get()), dice));
+            }
+        } catch (InputClosedException closed) {
+            terminal.blankLine();
+        }
+    }
+
+    private Optional<CharacterClass> chooseClass() {
+        CharacterClass[] classes = CharacterClass.values();
+        while (true) {
+            terminal.blankLine();
+            terminal.show(style.bold(messages.get("game.choose-class")));
+            for (int i = 0; i < classes.length; i++) {
+                String name = messages.get(classes[i].nameKey());
+                if (PLAYABLE.contains(classes[i])) {
+                    terminal.show(option(i + 1, messages.get("game.class-line", name, messages.get(classes[i].nameKey() + ".description"))));
+                } else {
+                    terminal.show(style.muted(option(i + 1, name) + " " + messages.get("tag.coming-soon")));
+                }
+            }
+            terminal.show(option(BACK, messages.get("menu.back")));
+            int choice = read(BACK, classes.length);
+            if (choice == BACK) {
+                return Optional.empty();
+            }
+            if (PLAYABLE.contains(classes[choice - 1])) {
+                return Optional.of(classes[choice - 1]);
+            }
+            terminal.show(messages.get("menu.unavailable"));
+        }
+    }
+
+    private void explore(Run run) {
+        showDay(run.day());
+        Location[] locations = Location.values();
+        int endDay = locations.length + 1;
+        while (true) {
+            if (run.actionsLeft() == 0) {
+                spendNight(run);
+                continue;
+            }
+            terminal.blankLine();
+            terminal.show(status(run));
+            for (int i = 0; i < locations.length; i++) {
+                String line = option(i + 1, messages.get(locations[i].nameKey()));
+                terminal.show(locations[i].activities().isEmpty() ? style.muted(line + " " + messages.get("tag.coming-soon")) : line);
+            }
+            terminal.show(option(endDay, messages.get("game.end-day")));
+            terminal.show(option(BACK, messages.get("game.quit")));
+            int choice = read(BACK, endDay);
+            if (choice == BACK) {
+                if (confirm(messages.get("game.confirm-quit"))) {
+                    return;
+                }
+            } else if (choice == endDay) {
+                if (confirm(messages.get("game.confirm-end-day", run.actionsLeft()))) {
+                    spendNight(run);
+                }
+            } else {
+                visit(run, locations[choice - 1]);
+            }
+        }
+    }
+
+    private void visit(Run run, Location location) {
+        List<Activity> activities = location.activities();
+        if (activities.isEmpty()) {
+            terminal.show(messages.get("menu.unavailable"));
+            return;
+        }
+        terminal.blankLine();
+        terminal.show(style.bold(messages.get(location.nameKey())));
+        for (int i = 0; i < activities.size(); i++) {
+            Activity activity = activities.get(i);
+            String line = option(i + 1, messages.get("game.activity-line", messages.get(activity.nameKey()), activity.cost()));
+            terminal.show(run.canPerform(activity) ? line : style.muted(line + " " + messages.get("tag.no-actions")));
+        }
+        terminal.show(option(BACK, messages.get("menu.back")));
+        int choice = read(BACK, activities.size());
+        if (choice == BACK) {
+            return;
+        }
+        Activity activity = activities.get(choice - 1);
+        if (!run.canPerform(activity)) {
+            terminal.show(messages.get("error.no-actions"));
+            return;
+        }
+        terminal.blankLine();
+        run.perform(activity, this::record);
+        distribute(run.hero());
+    }
+
+    private void distribute(Hero hero) {
+        Attribute[] attributes = Attribute.values();
+        int growth = attributes.length + 1;
+        while (hero.points() > 0) {
+            terminal.blankLine();
+            terminal.show(messages.get("game.points", hero.points()));
+            for (int i = 0; i < attributes.length; i++) {
+                terminal.show(option(i + 1, messages.get("game.attribute-line", messages.get(attributes[i].nameKey()), hero.attributes().get(attributes[i]))));
+            }
+            String line = option(growth, messages.get("game.growth", growthText(hero.characterClass().growth())));
+            terminal.show(hero.canApplyGrowth() ? line : style.muted(line + " " + messages.get("tag.whole-levels")));
+            int choice = read(1, growth);
+            Attributes before = hero.attributes();
+            if (choice < growth) {
+                hero.raise(attributes[choice - 1]);
+            } else if (hero.canApplyGrowth()) {
+                hero.applyGrowth();
+            } else {
+                terminal.show(messages.get("error.whole-levels"));
+            }
+            showRaised(before, hero.attributes());
+        }
+    }
+
+    private void showRaised(Attributes before, Attributes after) {
+        for (Attribute attribute : Attribute.values()) {
+            if (after.get(attribute) != before.get(attribute)) {
+                terminal.show(messages.get("game.raised", messages.get(attribute.nameKey()), after.get(attribute)));
+            }
+        }
+    }
+
+    private String growthText(Attributes growth) {
+        List<String> parts = new ArrayList<>();
+        for (Attribute attribute : Attribute.values()) {
+            if (growth.get(attribute) > 0) {
+                parts.add(messages.get("game.growth-part", growth.get(attribute), messages.get(attribute.nameKey())));
+            }
+        }
+        return String.join(", ", parts);
+    }
+
+    private void spendNight(Run run) {
+        terminal.blankLine();
+        terminal.show(style.bold(messages.get("game.night", run.day())));
+        Lodging[] lodgings = Lodging.values();
+        for (int i = 0; i < lodgings.length; i++) {
+            Lodging lodging = lodgings[i];
+            String line = option(i + 1, messages.get("game.lodging-line",
+                    messages.get(lodging.nameKey()), recoveryText(run.hero(), lodging.percent()), costText(lodging.cost())));
+            terminal.show(run.canAfford(lodging) ? line : style.muted(line + " " + messages.get("tag.no-gold")));
+        }
+        while (true) {
+            Lodging lodging = lodgings[read(1, lodgings.length) - 1];
+            if (run.canAfford(lodging)) {
+                terminal.blankLine();
+                run.spendNight(lodging, this::record);
+                return;
+            }
+            terminal.show(messages.get("error.no-gold"));
+        }
+    }
+
+    private String recoveryText(Hero hero, int percent) {
+        String suffix = hero.maxMana() > 0 ? "-mana" : "";
+        return percent == FULL ? messages.get("game.recovers-all" + suffix) : messages.get("game.recovers-share" + suffix, percent);
+    }
+
+    private String costText(int cost) {
+        return cost == 0 ? messages.get("game.free") : messages.get("game.gold-cost", cost);
+    }
+
+    private void record(GameEvent event) {
+        switch (event) {
+            case GameEvent.DayStarted started -> showDay(started.day());
+            case GameEvent.EventDrawn drawn -> terminal.show(messages.get(drawn.event().nameKey()));
+            case GameEvent.ExperienceGained gained -> terminal.show(messages.get("game.experience", gained.amount()));
+            case GameEvent.LevelReached reached -> terminal.show(style.bold(messages.get("game.level-up", reached.level())));
+            case GameEvent.GoldGained gained -> terminal.show(messages.get("game.gold", gained.amount()));
+            case GameEvent.ItemFound found -> terminal.show(messages.get("game.item", messages.get(found.item().nameKey())));
+            case GameEvent.Recovered recovered -> terminal.show(recoveredText(recovered));
+            case GameEvent.NightSpent spent -> terminal.show(messages.get(spent.lodging().nameKey() + ".night"));
+        }
+    }
+
+    private String recoveredText(GameEvent.Recovered recovered) {
+        if (recovered.hp() == 0 && recovered.mana() == 0) {
+            return messages.get("game.recovered-nothing");
+        }
+        if (recovered.mana() == 0) {
+            return messages.get("game.recovered", recovered.hp());
+        }
+        return messages.get("game.recovered-mana", recovered.hp(), recovered.mana());
+    }
+
+    private String status(Run run) {
+        Hero hero = run.hero();
+        String key = hero.maxMana() > 0 ? "game.status-mana" : "game.status";
+        return messages.get(key, messages.get(hero.characterClass().nameKey()), hero.level(), hero.experience(),
+                hero.experienceToNextLevel(), hero.hp(), hero.maxHp(), hero.gold(), run.actionsLeft(), Run.ACTIONS_PER_DAY,
+                hero.mana(), hero.maxMana());
+    }
+
+    private void showDay(int day) {
+        terminal.blankLine();
+        terminal.show(style.bold(messages.get("game.day", day)));
+    }
+
+    private boolean confirm(String question) {
+        terminal.show(question);
+        terminal.show(option(YES, messages.get("option.yes")));
+        terminal.show(option(BACK, messages.get("option.no")));
+        return read(BACK, YES) == YES;
+    }
+
+    private String option(int number, String text) {
+        return number + " - " + text;
+    }
+
+    private int read(int min, int max) {
+        return terminal.readNumber(min, max).orElseThrow(InputClosedException::new);
+    }
+}

@@ -1,5 +1,6 @@
 package kairos.ui;
 
+import kairos.game.Dice;
 import kairos.i18n.Messages;
 
 import java.util.OptionalInt;
@@ -12,11 +13,13 @@ public final class MainMenu {
     private final Terminal terminal;
     private final Messages messages;
     private final Style style;
+    private final Dice dice;
 
-    public MainMenu(Terminal terminal, Messages messages, Style style) {
+    public MainMenu(Terminal terminal, Messages messages, Style style, Dice dice) {
         this.terminal = terminal;
         this.messages = messages;
         this.style = style;
+        this.dice = dice;
     }
 
     public void run() {
@@ -28,7 +31,7 @@ public final class MainMenu {
                 return;
             }
             switch (choice.getAsInt()) {
-                case NEW_GAME -> terminal.show(messages.get("menu.unavailable"));
+                case NEW_GAME -> new GameScreen(terminal, messages, style, dice).play();
                 default -> terminal.show(messages.get("error.invalid-option"));
             }
             terminal.blankLine();
@@ -37,7 +40,7 @@ public final class MainMenu {
 
     private void render() {
         terminal.show(style.bold("=== " + messages.get("game.title") + " ==="));
-        terminal.show(style.muted(option(NEW_GAME, "menu.new-game") + " " + messages.get("tag.coming-soon")));
+        terminal.show(option(NEW_GAME, "menu.new-game"));
         terminal.show(option(EXIT, "menu.exit"));
     }
 
