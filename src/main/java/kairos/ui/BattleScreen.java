@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -40,6 +39,7 @@ public final class BattleScreen implements Tactic, BattleLog {
     private final Messages messages;
     private final Style style;
     private final Resolver resolver;
+    private final Wording wording;
     private final Map<Combatant, String> names = new IdentityHashMap<>();
     private Side heroes;
     private String icons = "";
@@ -49,6 +49,7 @@ public final class BattleScreen implements Tactic, BattleLog {
         this.messages = messages;
         this.style = style;
         this.resolver = resolver;
+        this.wording = new Wording(messages);
     }
 
     @Override
@@ -64,7 +65,7 @@ public final class BattleScreen implements Tactic, BattleLog {
             case BattleEvent.TurnsLeft turns -> icons = icons(turns.full(), turns.blinking());
             case BattleEvent.Acted acted -> terminal.show(action(acted.actor(), acted.action()));
             case BattleEvent.ActionLost lost ->
-                    terminal.show(messages.get("battle.lost." + key(lost.condition()), icons, name(lost.actor())));
+                    terminal.show(messages.get("battle.lost." + Wording.key(lost.condition()), icons, name(lost.actor())));
             case BattleEvent.Damaged damaged -> terminal.show(damage(damaged));
             case BattleEvent.Missed missed -> terminal.show(messages.get("battle.missed", name(missed.target())));
             case BattleEvent.Nullified nullified -> terminal.show(messages.get("battle.nullified", name(nullified.target())));
@@ -75,19 +76,19 @@ public final class BattleScreen implements Tactic, BattleLog {
             case BattleEvent.ManaRestored restored ->
                     terminal.show(messages.get("battle.mana-restored", name(restored.target()), restored.amount()));
             case BattleEvent.LevelChanged changed -> terminal.show(messages.get("battle.level",
-                    name(changed.target()), statName(changed.stat()), levelText(changed.level())));
+                    name(changed.target()), wording.stat(changed.stat()), wording.level(changed.level())));
             case BattleEvent.LevelExpired expired ->
-                    terminal.show(messages.get("battle.level-expired", name(expired.target()), statName(expired.stat())));
+                    terminal.show(messages.get("battle.level-expired", name(expired.target()), wording.stat(expired.stat())));
             case BattleEvent.Afflicted afflicted ->
-                    terminal.show(messages.get("battle.afflicted." + key(afflicted.condition()), name(afflicted.target())));
+                    terminal.show(messages.get("battle.afflicted." + Wording.key(afflicted.condition()), name(afflicted.target())));
             case BattleEvent.Resisted resisted -> terminal.show(messages.get("battle.resisted-condition", name(resisted.target())));
             case BattleEvent.Immune immune -> terminal.show(messages.get("battle.nullified", name(immune.target())));
             case BattleEvent.Recovered recovered ->
-                    terminal.show(messages.get("battle.recovered." + key(recovered.condition()), name(recovered.target())));
+                    terminal.show(messages.get("battle.recovered." + Wording.key(recovered.condition()), name(recovered.target())));
             case BattleEvent.PoisonDamage poison ->
                     terminal.show(messages.get("battle.poison-damage", name(poison.target()), poison.amount()));
             case BattleEvent.Readied readied ->
-                    terminal.show(messages.get("battle.readied." + key(readied.stance()), name(readied.actor())));
+                    terminal.show(messages.get("battle.readied." + Wording.key(readied.stance()), name(readied.actor())));
             case BattleEvent.EscapeFailed failed -> terminal.show(messages.get("battle.escape-failed"));
             case BattleEvent.Escaped escaped -> terminal.show(messages.get("battle.escaped"));
             case BattleEvent.Fell fell -> terminal.show(style.bold(messages.get("battle.fell", name(fell.combatant()))));
@@ -129,7 +130,7 @@ public final class BattleScreen implements Tactic, BattleLog {
         }
         terminal.blankLine();
         String appear = foes.size() == 1 ? "battle.appear-one" : "battle.appear-many";
-        terminal.show(style.bold(messages.get(appear, joined(foes.stream().map(this::name).toList()))));
+        terminal.show(style.bold(messages.get(appear, wording.joined(foes.stream().map(this::name).toList()))));
         terminal.show(style.muted(messages.get("battle.legend")));
     }
 
@@ -220,7 +221,7 @@ public final class BattleScreen implements Tactic, BattleLog {
         terminal.show(messages.get("battle.pick-item"));
         for (int i = 0; i < items.size(); i++) {
             Item item = items.get(i);
-            String label = messages.get("battle.item-line", messages.get(item.nameKey()), bag.count(item), effect(item));
+            String label = messages.get("battle.item-line", messages.get(item.nameKey()), bag.count(item), wording.item(item));
             terminal.show(choice(i + 1, label, useful(actor, item), "tag.no-effect"));
         }
         terminal.show(option(BACK, messages.get("menu.back")));
@@ -276,26 +277,26 @@ public final class BattleScreen implements Tactic, BattleLog {
 
     private String describe(Skill skill) {
         String name = messages.get(skill.nameKey());
-        String reach = messages.get("reach." + key(skill.reach()));
+        String reach = messages.get("reach." + Wording.key(skill.reach()));
         String cost = messages.get(skill.resource() == Resource.MANA ? "cost.mana" : "cost.tp", skill.cost());
         if (!skill.damaging()) {
             return messages.get("battle.skill-effect-line", name, effect(skill.effect()), reach, cost);
         }
-        String line = messages.get("battle.skill-line", name, messages.get("type." + key(skill.type())), reach, skill.power(), cost);
+        String line = messages.get("battle.skill-line", name, messages.get("type." + Wording.key(skill.type())), reach, skill.power(), cost);
         if (skill.effect() == SkillEffect.NONE) {
             return line;
         }
-        return messages.get("battle.skill-rider-line", name, messages.get("type." + key(skill.type())), reach, skill.power(),
+        return messages.get("battle.skill-rider-line", name, messages.get("type." + Wording.key(skill.type())), reach, skill.power(),
                 effect(skill.effect()), cost);
     }
 
     private String effect(SkillEffect effect) {
         return switch (effect) {
             case SkillEffect.None none -> "";
-            case SkillEffect.Shift shift -> messages.get("effect.level", statName(shift.stat()), levelText(shift.levels()));
+            case SkillEffect.Shift shift -> messages.get("effect.level", wording.stat(shift.stat()), wording.level(shift.levels()));
             case SkillEffect.Inflict inflict ->
-                    messages.get("effect.inflict", inflict.chance(), messages.get("condition." + key(inflict.condition())));
-            case SkillEffect.Ready ready -> messages.get("effect.stance." + key(ready.stance()));
+                    messages.get("effect.inflict", inflict.chance(), messages.get("condition." + Wording.key(inflict.condition())));
+            case SkillEffect.Ready ready -> messages.get("effect.stance." + Wording.key(ready.stance()));
         };
     }
 
@@ -313,42 +314,17 @@ public final class BattleScreen implements Tactic, BattleLog {
         List<String> marks = new ArrayList<>();
         for (Stat stat : Stat.values()) {
             if (combatant.level(stat) != 0) {
-                marks.add(messages.get("effect.level", statName(stat), levelText(combatant.level(stat))));
+                marks.add(messages.get("effect.level", wording.stat(stat), wording.level(combatant.level(stat))));
             }
         }
         combatant.condition().ifPresent(condition -> marks.add(messages.get("mark.condition",
-                messages.get("condition." + key(condition)), combatant.conditionRounds())));
+                messages.get("condition." + Wording.key(condition)), combatant.conditionRounds())));
         for (Stance stance : Stance.values()) {
             if (combatant.holds(stance)) {
-                marks.add(messages.get("mark.stance." + key(stance)));
+                marks.add(messages.get("mark.stance." + Wording.key(stance)));
             }
         }
         return marks.isEmpty() ? "" : messages.get("battle.marks", String.join(", ", marks));
-    }
-
-    private String statName(Stat stat) {
-        return messages.get("stat." + key(stat));
-    }
-
-    private String levelText(int level) {
-        return level == 0 ? messages.get("level.normal") : String.format(Locale.ROOT, "%+d", level);
-    }
-
-    private String key(Enum<?> constant) {
-        return constant.name().toLowerCase(Locale.ROOT);
-    }
-
-    private String effect(Item item) {
-        return switch (item.effect()) {
-            case ItemEffect.Heal heal -> messages.get("effect.heal", heal.amount());
-            case ItemEffect.RestoreMana restore -> messages.get("effect.mana", restore.amount());
-            case ItemEffect.Blast blast -> messages.get("effect.blast", blast.damage(), messages.get("type." + key(blast.type())));
-            case ItemEffect.Cure cure -> cure.conditions().size() == Condition.values().length
-                    ? messages.get("effect.cure-all")
-                    : messages.get("effect.cure", joined(cure.conditions().stream().sorted()
-                    .map(condition -> messages.get("condition." + key(condition))).toList()));
-            case ItemEffect.Boost boost -> messages.get("effect.level", statName(boost.stat()), levelText(1));
-        };
     }
 
     private boolean useful(Combatant actor, Item item) {
@@ -367,14 +343,6 @@ public final class BattleScreen implements Tactic, BattleLog {
             line += style.bold(messages.get("turn.blinking").repeat(blinking));
         }
         return line;
-    }
-
-    private String joined(List<String> parts) {
-        if (parts.size() == 1) {
-            return parts.getFirst();
-        }
-        String head = String.join(", ", parts.subList(0, parts.size() - 1));
-        return head + " " + messages.get("word.and") + " " + parts.getLast();
     }
 
     private String name(Combatant combatant) {
