@@ -1,0 +1,44 @@
+package kairos.content;
+
+import kairos.combat.Condition;
+import kairos.combat.ItemEffect;
+import kairos.combat.Stat;
+import kairos.i18n.Messages;
+import org.junit.jupiter.api.Test;
+
+import java.util.Locale;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ItemTypeTest {
+
+    @Test
+    void antidoteCuresOnlyPoisonAndRemedyCuresEverything() {
+        ItemEffect.Cure antidote = assertInstanceOf(ItemEffect.Cure.class, ItemType.ANTIDOTE.item().effect());
+        ItemEffect.Cure remedy = assertInstanceOf(ItemEffect.Cure.class, ItemType.REMEDY.item().effect());
+        assertTrue(antidote.cures(Condition.POISON));
+        assertFalse(antidote.cures(Condition.SLEEP));
+        for (Condition condition : Condition.values()) {
+            assertTrue(remedy.cures(condition));
+        }
+    }
+
+    @Test
+    void eachBoostRaisesItsOwnAttribute() {
+        assertEquals(Stat.ATTACK, assertInstanceOf(ItemEffect.Boost.class, ItemType.ATTACK_BOOST.item().effect()).stat());
+        assertEquals(Stat.DEFENSE, assertInstanceOf(ItemEffect.Boost.class, ItemType.DEFENSE_BOOST.item().effect()).stat());
+        assertEquals(Stat.AGILITY, assertInstanceOf(ItemEffect.Boost.class, ItemType.AGILITY_BOOST.item().effect()).stat());
+    }
+
+    @Test
+    void everyItemHasAName() {
+        Messages messages = Messages.load(Locale.forLanguageTag("pt-BR"));
+        for (ItemType type : ItemType.values()) {
+            assertDoesNotThrow(() -> messages.get(type.item().nameKey()), type.name());
+        }
+    }
+}
