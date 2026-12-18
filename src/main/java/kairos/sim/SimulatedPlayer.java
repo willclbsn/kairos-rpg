@@ -4,6 +4,7 @@ import kairos.combat.Action;
 import kairos.combat.Affinity;
 import kairos.combat.Bag;
 import kairos.combat.Combatant;
+import kairos.combat.Condition;
 import kairos.combat.DamageType;
 import kairos.combat.Item;
 import kairos.combat.ItemEffect;
@@ -11,6 +12,8 @@ import kairos.combat.Reach;
 import kairos.combat.Resource;
 import kairos.combat.Side;
 import kairos.combat.Skill;
+import kairos.combat.SkillEffect;
+import kairos.combat.Stance;
 import kairos.combat.Strike;
 import kairos.combat.Tactic;
 
@@ -32,6 +35,14 @@ public final class SimulatedPlayer implements Tactic {
             if (potion.isPresent()) {
                 return new Action.UseItem(potion.get(), actor);
             }
+            Optional<Skill> guard = support(actor, new SkillEffect.Ready(Stance.GUARD));
+            if (guard.isPresent() && !actor.holds(Stance.GUARD)) {
+                return new Action.UseSkill(guard.get(), actor);
+            }
+        }
+        Optional<Item> cure = cure(actor, bag);
+        if (cure.isPresent()) {
+            return new Action.UseItem(cure.get(), actor);
         }
         if (outOfMana(actor)) {
             Optional<Item> potion = bestFit(bag, actor.profile().maxMana() - actor.mana(), SimulatedPlayer::mana);
@@ -39,7 +50,51 @@ public final class SimulatedPlayer implements Tactic {
                 return new Action.UseItem(potion.get(), actor);
             }
         }
+        if (foes.boss()) {
+            Optional<Action> preparation = prepare(actor);
+            if (preparation.isPresent()) {
+                return preparation.get();
+            }
+        }
         return bestOffense(actor, own, foes);
+    }
+
+    private Optional<Item> cure(Combatant actor, Bag bag) {
+        Optional<Condition> condition = actor.condition();
+        if (condition.isEmpty() || condition.get() == Condition.SILENCE && !castsSpells(actor)) {
+            return Optional.empty();
+        }
+        return bag.items().stream()
+                .filter(item -> item.effect() instanceof ItemEffect.Cure cure && cure.cures(condition.get()))
+                .min(Comparator.comparingInt(item -> ((ItemEffect.Cure) item.effect()).conditions().size()));
+    }
+
+    private Optional<Action> prepare(Combatant actor) {
+        Optional<Skill> counter = support(actor, new SkillEffect.Ready(Stance.COUNTER));
+        if (counter.isPresent() && !actor.holds(Stance.COUNTER)) {
+            return Optional.of(new Action.UseSkill(counter.get(), actor));
+        }
+        if (actor.holds(Stance.FOCUS)) {
+            return Optional.empty();
+        }
+        Optional<Skill> focus = support(actor, new SkillEffect.Ready(Stance.FOCUS));
+        boolean spellAfter = focus.isPresent() && actor.profile().skills().stream()
+                .anyMatch(spell -> spell.damaging() && spell.magic() && actor.mana() >= focus.get().cost() + spell.cost());
+        return spellAfter ? Optional.of(new Action.UseSkill(focus.get(), actor)) : Optional.empty();
+    }
+
+    private Optional<Skill> support(Combatant actor, SkillEffect effect) {
+        return actor.profile().skills().stream()
+                .filter(skill -> skill.effect().equals(effect) && usable(actor, skill))
+                .findFirst();
+    }
+
+    private boolean usable(Combatant actor, Skill skill) {
+        return actor.canAfford(skill) && !(actor.has(Condition.SILENCE) && skill.magic());
+    }
+
+    private boolean castsSpells(Combatant actor) {
+        return actor.profile().skills().stream().anyMatch(Skill::magic);
     }
 
     private Action bestOffense(Combatant actor, Side own, Side foes) {
@@ -49,7 +104,7 @@ public final class SimulatedPlayer implements Tactic {
             choice.offer(new Action.Attack(target), value(actor, target, DamageType.PHYSICAL, actor.profile().attackPower()));
         }
         for (Skill skill : actor.profile().skills()) {
-            if (!actor.canAfford(skill)) {
+            if (!skill.damaging() || !usable(actor, skill)) {
                 continue;
             }
             if (skill.reach() == Reach.ALL) {
