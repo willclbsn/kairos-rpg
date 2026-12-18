@@ -2,6 +2,7 @@ package kairos.ui;
 
 import kairos.combat.Attribute;
 import kairos.combat.Attributes;
+import kairos.combat.Resolver;
 import kairos.content.CharacterClass;
 import kairos.game.Activity;
 import kairos.game.Dice;
@@ -39,7 +40,8 @@ public final class GameScreen {
         try {
             Optional<CharacterClass> chosen = chooseClass();
             if (chosen.isPresent()) {
-                explore(new Run(Hero.start(chosen.get()), dice));
+                BattleScreen battle = new BattleScreen(terminal, messages, style, new Resolver(dice));
+                explore(new Run(Hero.start(chosen.get()), dice, battle, battle));
             }
         } catch (InputClosedException closed) {
             terminal.blankLine();
@@ -76,6 +78,9 @@ public final class GameScreen {
         Location[] locations = Location.values();
         int endDay = locations.length + 1;
         while (true) {
+            if (run.over()) {
+                return;
+            }
             if (run.actionsLeft() == 0) {
                 spendNight(run);
                 continue;
@@ -126,9 +131,10 @@ public final class GameScreen {
             terminal.show(messages.get("error.no-actions"));
             return;
         }
-        terminal.blankLine();
         run.perform(activity, this::record);
-        distribute(run.hero());
+        if (!run.over()) {
+            distribute(run.hero());
+        }
     }
 
     private void distribute(Hero hero) {
@@ -206,12 +212,29 @@ public final class GameScreen {
     private void record(GameEvent event) {
         switch (event) {
             case GameEvent.DayStarted started -> showDay(started.day());
-            case GameEvent.EventDrawn drawn -> terminal.show(messages.get(drawn.event().nameKey()));
+            case GameEvent.EventDrawn drawn -> {
+                terminal.blankLine();
+                terminal.show(messages.get(drawn.event().nameKey()));
+            }
             case GameEvent.ExperienceGained gained -> terminal.show(messages.get("game.experience", gained.amount()));
             case GameEvent.LevelReached reached -> terminal.show(style.bold(messages.get("game.level-up", reached.level())));
             case GameEvent.GoldGained gained -> terminal.show(messages.get("game.gold", gained.amount()));
             case GameEvent.ItemFound found -> terminal.show(messages.get("game.item", messages.get(found.item().nameKey())));
+            case GameEvent.MaterialsSold sold -> terminal.show(messages.get("game.materials",
+                    messages.get(sold.material().nameKey(), sold.count()), sold.gold()));
+            case GameEvent.HealthLost lost -> terminal.show(messages.get("game.health-lost", lost.amount()));
             case GameEvent.Recovered recovered -> terminal.show(recoveredText(recovered));
+            case GameEvent.BattleEnded ended -> {
+                terminal.blankLine();
+                terminal.show(style.bold(messages.get("battle.ending." + ended.ending().name().toLowerCase())));
+            }
+            case GameEvent.BountyPaid bounty -> terminal.show(messages.get("game.bounty"));
+            case GameEvent.GoldStolen stolen -> terminal.show(messages.get("game.gold-stolen", stolen.amount()));
+            case GameEvent.Died died -> {
+                terminal.blankLine();
+                terminal.show(style.bold(messages.get("game.over")));
+                terminal.show(messages.get("game.died", died.day(), died.level()));
+            }
             case GameEvent.NightSpent spent -> terminal.show(messages.get(spent.lodging().nameKey() + ".night"));
         }
     }

@@ -1,5 +1,8 @@
 package kairos.game;
 
+import kairos.content.Encounter;
+import kairos.content.EnemyType;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -7,9 +10,22 @@ public enum Location {
     VILLAGE,
     TRAINING_GROUND,
     TAVERN,
-    FOREST,
+    FOREST(new Encounter(EnemyType.WOLF, 35), new Encounter(EnemyType.BOAR, 25),
+            new Encounter(EnemyType.FUNGUS, 25), new Encounter(EnemyType.BANDIT, 15)),
     GUILD,
     DUNGEON;
+
+    private final List<Encounter> encounters;
+
+    Location(Encounter... encounters) {
+        this.encounters = List.of(encounters);
+    }
+
+    public static List<Location> huntingGrounds() {
+        return Arrays.stream(values())
+                .filter(location -> !location.encounters.isEmpty())
+                .toList();
+    }
 
     public String nameKey() {
         return "location." + name().toLowerCase().replace('_', '-');
@@ -19,5 +35,13 @@ public enum Location {
         return Arrays.stream(Activity.values())
                 .filter(activity -> activity.location() == this)
                 .toList();
+    }
+
+    public List<Encounter> encounters() {
+        return encounters;
+    }
+
+    public EnemyType rollEnemy(Dice dice) {
+        return dice.pickWeighted(encounters, Encounter::weight).enemy();
     }
 }

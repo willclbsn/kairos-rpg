@@ -2,6 +2,7 @@ package kairos.ui;
 
 import kairos.combat.Attribute;
 import kairos.content.CharacterClass;
+import kairos.content.Material;
 import kairos.game.Activity;
 import kairos.game.Dice;
 import kairos.game.Event;
@@ -48,12 +49,43 @@ class GameScreenTest {
 
     @Test
     void placesWithoutActivitiesAndAdvancedClassesAreComingSoon() {
-        play("3\n1\n4\n0\n1\n", TestDice.lucky());
+        play("3\n1\n6\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("3 - Assassino [em breve]"));
-        assertTrue(text.contains("4 - Floresta [em breve]"));
+        assertTrue(text.contains("4 - Floresta\n"));
+        assertTrue(text.contains("5 - Guilda\n"));
         assertTrue(text.contains("6 - Masmorra [em breve]"));
         assertTrue(text.contains(MESSAGES.get("menu.unavailable")));
+    }
+
+    @Test
+    void exploringTheForestCanEndInAFightAndItsRewards() {
+        play("1\n4\n1\n" + "1\n".repeat(60), TestDice.lucky());
+        String text = text();
+        assertTrue(text.contains("1 - Explorar Floresta (2 ações)"));
+        assertTrue(text.contains("Algo se mexe entre as árvores."));
+        assertTrue(text.contains("Vitória!"));
+        assertTrue(text.contains("  +10 de ouro"));
+        assertTrue(text.contains("  2 couros: +12 de ouro"));
+        assertTrue(text.contains("  +24 de XP"));
+    }
+
+    @Test
+    void dyingEndsTheGame() {
+        play("1\n4\n1\n" + "1\n".repeat(120), TestDice.script(0, 0, 0, 95));
+        String text = text();
+        assertTrue(text.contains("Derrota."));
+        assertTrue(text.contains("=== Fim da partida ==="));
+        assertTrue(text.contains("Você caiu no dia 1, no nível 1."));
+        assertFalse(text.contains("O dia 1 terminou."));
+    }
+
+    @Test
+    void theForestWaitsForTwoActions() {
+        play("1\n" + "2\n1\n".repeat(2) + "4\n1\n0\n1\n", TestDice.lucky());
+        String text = text();
+        assertTrue(text.contains("1 - Explorar Floresta (2 ações) [faltam ações]"));
+        assertTrue(text.contains(MESSAGES.get("error.no-actions")));
     }
 
     @Test
@@ -124,7 +156,7 @@ class GameScreenTest {
     }
 
     @Test
-    void everyPlaceActivityEventAndLodgingHasAName() {
+    void everyPlaceActivityEventLodgingAndMaterialHasAName() {
         for (Location location : Location.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(location.nameKey()), location.name());
         }
@@ -140,6 +172,9 @@ class GameScreenTest {
         for (Attribute attribute : Attribute.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(attribute.nameKey()), attribute.name());
         }
+        for (Material material : Material.values()) {
+            assertDoesNotThrow(() -> MESSAGES.get(material.nameKey(), 1), material.name());
+        }
         for (CharacterClass characterClass : CharacterClass.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(characterClass.nameKey() + ".description"), characterClass.name());
         }
@@ -152,6 +187,6 @@ class GameScreenTest {
     }
 
     private String text() {
-        return output.toString(StandardCharsets.UTF_8);
+        return output.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 }

@@ -27,6 +27,10 @@ public final class TestDice {
         return new Dice(new FixedRandom(roll, NO_SPREAD));
     }
 
+    public static Dice script(int... rolls) {
+        return new Dice(new ScriptedRandom(NO_SPREAD, rolls));
+    }
+
     public static Dice seeded(long seed) {
         return new Dice(new Random(seed));
     }
