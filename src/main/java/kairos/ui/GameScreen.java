@@ -1,9 +1,8 @@
 package kairos.ui;
 
-import kairos.combat.Attribute;
-import kairos.combat.Attributes;
 import kairos.combat.Resolver;
 import kairos.content.CharacterClass;
+import kairos.content.Dungeon;
 import kairos.game.Activity;
 import kairos.game.Dice;
 import kairos.game.GameEvent;
@@ -14,7 +13,6 @@ import kairos.game.Run;
 import kairos.game.Service;
 import kairos.i18n.Messages;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +30,8 @@ public final class GameScreen {
     private final Wording wording;
     private final ShopScreen shop;
     private final InventoryScreen inventory;
+    private final LevelUpScreen levelUp;
+    private final DungeonScreen dungeonScreen;
 
     public GameScreen(Terminal terminal, Messages messages, Style style, Dice dice) {
         this.terminal = terminal;
@@ -41,6 +41,8 @@ public final class GameScreen {
         this.wording = new Wording(messages);
         this.shop = new ShopScreen(terminal, messages, style, wording);
         this.inventory = new InventoryScreen(terminal, messages, style, wording);
+        this.levelUp = new LevelUpScreen(terminal, messages, style);
+        this.dungeonScreen = new DungeonScreen(terminal, messages, style, inventory, levelUp);
     }
 
     public void play() {
@@ -120,16 +122,19 @@ public final class GameScreen {
     }
 
     private boolean open(Location location) {
-        return !location.activities().isEmpty() || !location.services().isEmpty();
+        return !location.activities().isEmpty() || !location.services().isEmpty() || !location.dungeons().isEmpty();
     }
 
     private void visit(Run run, Location location) {
-        List<Activity> activities = location.activities();
-        List<Service> services = location.services();
         if (!open(location)) {
             terminal.show(messages.get("menu.unavailable"));
             return;
         }
+        List<Activity> activities = location.activities();
+        List<Service> services = location.services();
+        List<Dungeon> dungeons = location.dungeons();
+        int firstService = activities.size() + 1;
+        int firstDungeon = firstService + services.size();
         terminal.blankLine();
         terminal.show(style.bold(messages.get(location.nameKey())));
         for (int i = 0; i < activities.size(); i++) {
@@ -138,25 +143,35 @@ public final class GameScreen {
             terminal.show(run.canPerform(activity) ? line : style.muted(line + " " + messages.get("tag.no-actions")));
         }
         for (int i = 0; i < services.size(); i++) {
-            terminal.show(option(activities.size() + i + 1, messages.get("game.service-line", messages.get(services.get(i).nameKey()))));
+            terminal.show(option(firstService + i, messages.get("game.service-line", messages.get(services.get(i).nameKey()))));
+        }
+        for (int i = 0; i < dungeons.size(); i++) {
+            Dungeon dungeon = dungeons.get(i);
+            String line = option(firstDungeon + i, messages.get("game.dungeon-line", messages.get(dungeon.nameKey()), dungeon.recommendedLevel()));
+            terminal.show(run.canEnterDungeon() ? line : style.muted(line + " " + messages.get("tag.start-of-day")));
         }
         terminal.show(option(BACK, messages.get("menu.back")));
-        int choice = read(BACK, activities.size() + services.size());
+        int choice = read(BACK, firstDungeon + dungeons.size() - 1);
         if (choice == BACK) {
             return;
         }
-        if (choice > activities.size()) {
-            serve(run, services.get(choice - activities.size() - 1));
-            return;
+        if (choice < firstService) {
+            perform(run, activities.get(choice - 1));
+        } else if (choice < firstDungeon) {
+            serve(run, services.get(choice - firstService));
+        } else {
+            delve(run, dungeons.get(choice - firstDungeon));
         }
-        Activity activity = activities.get(choice - 1);
+    }
+
+    private void perform(Run run, Activity activity) {
         if (!run.canPerform(activity)) {
             terminal.show(messages.get("error.no-actions"));
             return;
         }
         run.perform(activity, this::record);
         if (!run.over()) {
-            distribute(run.hero());
+            levelUp.distribute(run.hero());
         }
     }
 
@@ -166,46 +181,12 @@ public final class GameScreen {
         }
     }
 
-    private void distribute(Hero hero) {
-        Attribute[] attributes = Attribute.values();
-        int growth = attributes.length + 1;
-        while (hero.points() > 0) {
-            terminal.blankLine();
-            terminal.show(messages.get("game.points", hero.points()));
-            for (int i = 0; i < attributes.length; i++) {
-                terminal.show(option(i + 1, messages.get("game.attribute-line", messages.get(attributes[i].nameKey()), hero.attributes().get(attributes[i]))));
-            }
-            String line = option(growth, messages.get("game.growth", growthText(hero.characterClass().growth())));
-            terminal.show(hero.canApplyGrowth() ? line : style.muted(line + " " + messages.get("tag.whole-levels")));
-            int choice = read(1, growth);
-            Attributes before = hero.attributes();
-            if (choice < growth) {
-                hero.raise(attributes[choice - 1]);
-            } else if (hero.canApplyGrowth()) {
-                hero.applyGrowth();
-            } else {
-                terminal.show(messages.get("error.whole-levels"));
-            }
-            showRaised(before, hero.attributes());
+    private void delve(Run run, Dungeon dungeon) {
+        if (!run.canEnterDungeon()) {
+            terminal.show(messages.get("error.start-of-day"));
+            return;
         }
-    }
-
-    private void showRaised(Attributes before, Attributes after) {
-        for (Attribute attribute : Attribute.values()) {
-            if (after.get(attribute) != before.get(attribute)) {
-                terminal.show(messages.get("game.raised", messages.get(attribute.nameKey()), after.get(attribute)));
-            }
-        }
-    }
-
-    private String growthText(Attributes growth) {
-        List<String> parts = new ArrayList<>();
-        for (Attribute attribute : Attribute.values()) {
-            if (growth.get(attribute) > 0) {
-                parts.add(messages.get("game.growth-part", growth.get(attribute), messages.get(attribute.nameKey())));
-            }
-        }
-        return String.join(", ", parts);
+        dungeonScreen.explore(run, dungeon, this::record);
     }
 
     private void spendNight(Run run) {

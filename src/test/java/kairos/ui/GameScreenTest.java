@@ -3,6 +3,7 @@ package kairos.ui;
 import kairos.combat.Attribute;
 import kairos.content.Armor;
 import kairos.content.CharacterClass;
+import kairos.content.Dungeon;
 import kairos.content.Material;
 import kairos.content.Tier;
 import kairos.content.Weapon;
@@ -10,6 +11,7 @@ import kairos.content.WeaponFamily;
 import kairos.game.Activity;
 import kairos.game.Dice;
 import kairos.game.Event;
+import kairos.game.Expedition;
 import kairos.game.Location;
 import kairos.game.Lodging;
 import kairos.game.Service;
@@ -54,14 +56,32 @@ class GameScreenTest {
     }
 
     @Test
-    void placesWithoutActivitiesAndAdvancedClassesAreComingSoon() {
-        play("3\n1\n6\n0\n1\n", TestDice.lucky());
+    void advancedClassesAreComingSoonAndEveryPlaceIsOpen() {
+        play("3\n1\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("3 - Assassino [em breve]"));
+        assertTrue(text.contains(MESSAGES.get("menu.unavailable")));
         assertTrue(text.contains("4 - Floresta\n"));
         assertTrue(text.contains("5 - Guilda\n"));
-        assertTrue(text.contains("6 - Masmorra [em breve]"));
-        assertTrue(text.contains(MESSAGES.get("menu.unavailable")));
+        assertTrue(text.contains("6 - Masmorra\n"));
+    }
+
+    @Test
+    void theDungeonOnlyOpensAtTheStartOfTheDay() {
+        play("1\n2\n1\n6\n1\n0\n1\n", TestDice.lucky());
+        String text = text();
+        assertTrue(text.contains("1 - Masmorra 1 (o dia inteiro, nível recomendado 4) [só no início do dia]"));
+        assertTrue(text.contains(MESSAGES.get("error.start-of-day") + "\n\nGuerreiro nível 1 (XP 5/50) | Vida 70/70 | Ouro 50 | Ações 2/3"));
+    }
+
+    @Test
+    void theDungeonTakesTheWholeDayEvenAfterAnEscape() {
+        play("1\n6\n1\n4\n2\n0\n1\n", TestDice.lucky());
+        String text = text();
+        assertTrue(text.contains("Masmorra\n1 - Masmorra 1 (o dia inteiro, nível recomendado 4)\n0 - Voltar"));
+        assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n\nEsqueleto aparece!"));
+        assertTrue(text.contains("Você fugiu da luta.\n\nVocê sai da Masmorra 1.\n\nO dia 1 terminou. Onde você passa a noite?"));
+        assertTrue(text.contains("=== Dia 2 ==="));
     }
 
     @Test
@@ -240,6 +260,13 @@ class GameScreenTest {
         }
         for (Service service : Service.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(service.nameKey()), service.name());
+        }
+        for (Dungeon dungeon : Dungeon.values()) {
+            assertDoesNotThrow(() -> MESSAGES.get(dungeon.nameKey()), dungeon.name());
+            assertDoesNotThrow(() -> MESSAGES.get(dungeon.boss().nameKey()), dungeon.name());
+        }
+        for (Event event : Expedition.CHESTS.events()) {
+            assertDoesNotThrow(() -> MESSAGES.get(event.nameKey()), event.nameKey());
         }
     }
 
