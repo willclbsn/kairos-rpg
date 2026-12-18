@@ -17,13 +17,6 @@ public record EventTable(List<Event> events) {
     }
 
     public Event roll(Dice dice) {
-        int roll = dice.below(totalWeight());
-        for (Event event : events) {
-            roll -= event.weight();
-            if (roll < 0) {
-                return event;
-            }
-        }
-        throw new IllegalStateException("The event table is empty");
+        return dice.pickWeighted(events, Event::weight);
     }
 }

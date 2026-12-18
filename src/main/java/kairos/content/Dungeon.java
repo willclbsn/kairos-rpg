@@ -33,13 +33,6 @@ public enum Dungeon {
     }
 
     public EnemyType rollEncounter(Dice dice) {
-        int roll = dice.below(table.stream().mapToInt(Encounter::weight).sum());
-        for (Encounter encounter : table) {
-            roll -= encounter.weight();
-            if (roll < 0) {
-                return encounter.enemy();
-            }
-        }
-        throw new IllegalStateException("The encounter table is empty");
+        return dice.pickWeighted(table, Encounter::weight).enemy();
     }
 }
