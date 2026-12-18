@@ -10,7 +10,7 @@ Tudo roda no terminal, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior parte do sistema de combate, com ataques, habilidades, itens e fuga, estão prontos, e as lutas já podem ser jogadas numa arena de teste. A primeira etapa, uma base jogável, está sendo construída.
+Em desenvolvimento, desde dezembro de 2026. O esqueleto do projeto e a maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, estão prontos, e as lutas já podem ser jogadas numa arena de teste. A primeira etapa, uma base jogável, está sendo construída.
 
 ## Como rodar
 
@@ -29,7 +29,7 @@ No Windows, troque `./mvnw` por `.\mvnw.cmd`. O `package` compila o jogo, roda o
 ./mvnw test
 ```
 
-Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga e o comportamento dos inimigos), o conteúdo do jogo (classes, inimigos e a masmorra) e a tela de combate. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), o conteúdo do jogo (classes, inimigos e a masmorra) e a tela de combate. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
 
 ## Simulação de combate
 

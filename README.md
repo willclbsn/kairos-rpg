@@ -10,7 +10,7 @@ Everything runs in the terminal, on purpose.
 
 ## Status
 
-Early development, started in December 2026. The project skeleton and most of the combat system, with attacks, skills, items and escaping, are in place, and fights can already be played in a test arena. The first stage, a playable base, is being built.
+Early development, started in December 2026. The project skeleton and most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, are in place, and fights can already be played in a test arena. The first stage, a playable base, is being built.
 
 ## How to run
 
@@ -29,7 +29,7 @@ On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, run
 ./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping and enemy behavior), the game content (classes, enemies and the dungeon) and the battle screen. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game content (classes, enemies and the dungeon) and the battle screen. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
 
 ## Combat simulation
 
