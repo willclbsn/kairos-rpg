@@ -10,7 +10,7 @@ Everything runs in the terminal, on purpose.
 
 ## Status
 
-Early development, started in December 2026. The project skeleton and most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, are in place, and fights can already be played in a test arena. The first stage, a playable base, is being built.
+Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground and the tavern, gain experience and levels, and choose where to spend the night. Exploring with fights, the shop and the dungeon come next, closing the first stage: a playable base that ends at the first boss.
 
 ## How to run
 
@@ -29,7 +29,7 @@ On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, run
 ./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game content (classes, enemies and the dungeon) and the battle screen. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels and nights), the game content (classes, items, enemies and the dungeon) and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
 
 ## Combat simulation
 
@@ -58,10 +58,10 @@ src/main/java/kairos
 ├── Main.java    composition root
 ├── combat       actions, turns and battles
 ├── content      classes, skills, items, enemies and dungeons, as data
-├── game         Dice
+├── game         the hero, days, activities and events, and Dice
 ├── i18n         Messages
 ├── sim          combat simulation and test arena
-└── ui           Terminal, Style, the menus and the battle screen
+└── ui           Terminal, Style, the menus, the game screen and the battle screen
 ```
 
 The game texts live in `src/main/resources`, and the tests in `src/test/java`, in the same packages as the code they test.
