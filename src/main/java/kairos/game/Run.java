@@ -10,6 +10,7 @@ import kairos.combat.Resolver;
 import kairos.combat.Side;
 import kairos.combat.Tactic;
 import kairos.content.Drop;
+import kairos.content.Dungeon;
 import kairos.content.EnemyType;
 import kairos.content.Equipment;
 import kairos.content.ItemType;
@@ -32,6 +33,7 @@ public final class Run {
     private final Shop shop;
     private int day = 1;
     private int actionsLeft = ACTIONS_PER_DAY;
+    private boolean won;
 
     public Run(Hero hero, Dice dice, Tactic tactic, BattleLog battleLog) {
         this.hero = hero;
@@ -42,7 +44,11 @@ public final class Run {
     }
 
     public boolean over() {
-        return !hero.alive();
+        return won || !hero.alive();
+    }
+
+    public boolean won() {
+        return won;
     }
 
     public boolean canPerform(Activity activity) {
@@ -55,10 +61,20 @@ public final class Run {
         }
         actionsLeft -= activity.cost();
         for (int draw = 0; draw < activity.draws() && !over(); draw++) {
-            Event event = activity.events().roll(dice);
-            log.record(new GameEvent.EventDrawn(event));
-            event.effects().forEach(effect -> apply(effect, activity, log));
+            drawEvent(activity.events(), activity.location(), log);
         }
+    }
+
+    public boolean canEnterDungeon() {
+        return !over() && actionsLeft == ACTIONS_PER_DAY;
+    }
+
+    public Expedition enter(Dungeon dungeon) {
+        if (!canEnterDungeon()) {
+            throw new IllegalStateException("The dungeon only opens with every action of the day left");
+        }
+        actionsLeft = 0;
+        return new Expedition(this, dungeon, dice);
     }
 
     public boolean canAfford(Lodging lodging) {
@@ -160,7 +176,35 @@ public final class Run {
         return actionsLeft;
     }
 
-    private void apply(Effect effect, Activity activity, GameLog log) {
+    void drawEvent(EventTable events, Location location, GameLog log) {
+        Event event = events.roll(dice);
+        log.record(new GameEvent.EventDrawn(event));
+        event.effects().forEach(effect -> apply(effect, location, log));
+    }
+
+    Ending fight(EnemyType type, GameLog log) {
+        int size = type.rollGroupSize(dice);
+        Combatant fighter = hero.fighter();
+        Side heroes = Side.heroes(List.of(fighter), hero.bag(), tactic);
+        Side enemies = type.group(size, new EnemyTactic(dice));
+        Ending ending = new Battle(heroes, enemies, new Resolver(dice), battleLog).fight().ending();
+        hero.afterBattle(fighter);
+        log.record(new GameEvent.BattleEnded(ending));
+        switch (ending) {
+            case VICTORY -> collect(type.reward(), size, log);
+            case ESCAPE -> payToll(type.reward(), log);
+            case DEFEAT -> log.record(new GameEvent.Died(day, hero.level()));
+            case UNFINISHED -> {
+            }
+        }
+        return ending;
+    }
+
+    void win() {
+        won = true;
+    }
+
+    private void apply(Effect effect, Location location, GameLog log) {
         switch (effect) {
             case Effect.Experience experience -> gainExperience(dice.between(experience.min(), experience.max()), log);
             case Effect.Coins coins -> earn(dice.between(coins.min(), coins.max()), log);
@@ -177,7 +221,7 @@ public final class Run {
                     log.record(new GameEvent.HealthLost(lost));
                 }
             }
-            case Effect.Fight fight -> fight(activity.location().rollEnemy(dice), log);
+            case Effect.Fight fight -> fight(location.rollEnemy(dice), log);
             case Effect.Hunt hunt -> {
                 Location ground = dice.pick(Location.huntingGrounds());
                 if (fight(ground.rollEnemy(dice), log) == Ending.VICTORY) {
@@ -187,24 +231,6 @@ public final class Run {
                 }
             }
         }
-    }
-
-    private Ending fight(EnemyType type, GameLog log) {
-        int size = type.rollGroupSize(dice);
-        Combatant fighter = hero.fighter();
-        Side heroes = Side.heroes(List.of(fighter), hero.bag(), tactic);
-        Side enemies = type.group(size, new EnemyTactic(dice));
-        Ending ending = new Battle(heroes, enemies, new Resolver(dice), battleLog).fight().ending();
-        hero.afterBattle(fighter);
-        log.record(new GameEvent.BattleEnded(ending));
-        switch (ending) {
-            case VICTORY -> collect(type.reward(), size, log);
-            case ESCAPE -> payToll(type.reward(), log);
-            case DEFEAT -> log.record(new GameEvent.Died(day, hero.level()));
-            case UNFINISHED -> {
-            }
-        }
-        return ending;
     }
 
     private void collect(Reward reward, int defeated, GameLog log) {
