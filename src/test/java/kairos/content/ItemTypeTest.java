@@ -51,7 +51,7 @@ class ItemTypeTest {
         assertEquals(160, ItemType.LARGE_MANA_POTION.price());
         assertEquals(1, ItemType.LARGE_MANA_POTION.dailyStock());
         assertEquals(25, ItemType.REMEDY.price());
-        assertEquals(70, ItemType.LARGE_WIND_STONE.price());
+        assertEquals(100, ItemType.LARGE_WIND_STONE.price());
         for (ItemType type : ItemType.values()) {
             assertTrue(type.price() > 0, type.name());
             assertTrue(type.dailyStock() > 0, type.name());

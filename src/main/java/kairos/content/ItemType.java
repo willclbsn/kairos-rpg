@@ -39,10 +39,10 @@ public enum ItemType {
     SMALL_ICE_STONE(new Blast(ICE, 30), 25, 2),
     SMALL_LIGHTNING_STONE(new Blast(LIGHTNING, 30), 25, 2),
     SMALL_WIND_STONE(new Blast(WIND, 30), 25, 2),
-    LARGE_FIRE_STONE(new Blast(FIRE, 80), 70, 1),
-    LARGE_ICE_STONE(new Blast(ICE, 80), 70, 1),
-    LARGE_LIGHTNING_STONE(new Blast(LIGHTNING, 80), 70, 1),
-    LARGE_WIND_STONE(new Blast(WIND, 80), 70, 1);
+    LARGE_FIRE_STONE(new Blast(FIRE, 80), 100, 1),
+    LARGE_ICE_STONE(new Blast(ICE, 80), 100, 1),
+    LARGE_LIGHTNING_STONE(new Blast(LIGHTNING, 80), 100, 1),
+    LARGE_WIND_STONE(new Blast(WIND, 80), 100, 1);
 
     private final Item item;
     private final int price;
