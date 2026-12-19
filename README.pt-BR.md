@@ -10,7 +10,7 @@ Tudo roda no terminal, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Sem gastar ações, dá para comprar e vender na loja da vila, que repõe o estoque todo dia, tomar poções entre as lutas e trocar de arma e de armadura. Alguns inimigos deixam armas, que vão para o inventário e podem ser vendidas. A masmorra ocupa o dia inteiro: são três lutas seguidas, com chance de um baú depois de cada uma, e então o chefe, a menos que você saia antes. Os boatos da vila e as investigações da guilda deixam anotações no inventário, que dão a entender o ponto fraco do chefe sem dizê-lo. A partida dura 15 dias: no último, você desce à masmorra com o que tiver, sem poder sair. Se o herói cair, a partida acaba, e vencer o chefe dá a vitória. Isso fecha a primeira etapa, uma base do jogo que já dá para jogar do começo ao fim. A seguir vem o balanceamento dos números da etapa inteira.
+Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Sem gastar ações, dá para comprar e vender na loja da vila, que repõe o estoque todo dia, tomar poções entre as lutas e trocar de arma e de armadura. Alguns inimigos deixam armas, que vão para o inventário e podem ser vendidas. A masmorra ocupa o dia inteiro: são três lutas seguidas, com chance de um baú depois de cada uma, e então o chefe, a menos que você saia antes. Os boatos da vila e as investigações da guilda deixam anotações no inventário, que dão a entender o ponto fraco do chefe sem dizê-lo. A partida dura 15 dias: no último, você desce à masmorra com o que tiver, sem poder sair. Se o herói cair, a partida acaba, e vencer o chefe dá a vitória. Isso fecha a primeira etapa, uma base do jogo que já dá para jogar do começo ao fim, com os números balanceados por uma simulação de partidas inteiras.
 
 ## Como rodar
 
@@ -33,13 +33,29 @@ Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habi
 
 ## Simulação de combate
 
-As regras do combate podem ser testadas sem jogar. Para cada classe, um jogador simulado, que usa habilidades e itens com uma estratégia simples, enfrenta centenas de vezes um conjunto de inimigos e mostra a taxa de vitória, a média de rodadas e, nas vitórias, a vida e a mana que sobram e os itens gastos. A simulação também percorre a primeira masmorra inteira, com três encontros e o chefe em sequência, levando vida, mana e itens de uma luta para a outra. É assim que os números são balanceados:
+As regras do combate podem ser testadas sem jogar. Para cada classe, um jogador simulado, que usa habilidades e itens com uma estratégia simples, enfrenta centenas de vezes um conjunto de inimigos e mostra a taxa de vitória, a média de rodadas e, nas vitórias, a vida e a mana que sobram e os itens gastos. A simulação também percorre a primeira masmorra inteira, com três encontros e o chefe em sequência, levando vida, mana e itens de uma luta para a outra. Ela serve para balancear cada luta:
 
 ```bash
 java -cp target/kairos-rpg.jar kairos.sim.Simulation --fights=1000 --seed=42
 ```
 
 A mesma semente repete a mesma rodada de lutas; sem `--seed`, uma semente aleatória é escolhida e mostrada.
+
+## Simulação de partidas
+
+A simulação de partidas joga milhares de partidas inteiras de 15 dias, com as regras reais do jogo, e mostra quando o herói fica pronto e como vai a primeira masmorra. Ela compara três tipos de jogador, cada um esperando chegar a um nível antes de entrar na masmorra:
+
+- atento: descansa quando a vida cai abaixo da metade, dorme na taverna quando está ferido, compra equipamento, poções e, no caso do Guerreiro, pedras do elemento a que o chefe é fraco, e luta como o jogador simulado da simulação de combate;
+- afobado: toma os mesmos cuidados fora das lutas, mas nelas só usa o ataque ou a habilidade mais forte;
+- descuidado: luta como o afobado, nunca descansa, não compra poções e dorme sempre no acampamento.
+
+Para cada classe e tipo de jogador, ela mostra o dia em que o herói chega aos níveis que espera, as mortes antes da masmorra, a primeira visita à masmorra e como as partidas terminam. Foi assim que os números da primeira etapa foram balanceados:
+
+```bash
+java -cp target/kairos-rpg.jar kairos.sim.RunSimulation --runs=2000 --seed=42
+```
+
+Como na simulação de combate, sem `--seed` ela escolhe e mostra uma semente aleatória.
 
 ## Arena de teste
 
@@ -60,7 +76,7 @@ src/main/java/kairos
 ├── content      classes, habilidades, itens, inimigos e masmorras, como dados
 ├── game         o herói, os dias, as atividades e os eventos, a loja, a masmorra e o Dice
 ├── i18n         Messages
-├── sim          simulação de combate e arena de teste
+├── sim          simulações de combate e de partidas e arena de teste
 └── ui           Terminal, Style, os menus e as telas da partida, da loja, do inventário, de subida de nível, da masmorra e de combate
 ```
 
