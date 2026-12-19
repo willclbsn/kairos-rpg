@@ -1,5 +1,7 @@
 package kairos.game;
 
+import java.util.Locale;
+
 public enum Service {
     SHOP(Location.VILLAGE);
 
@@ -10,7 +12,7 @@ public enum Service {
     }
 
     public String nameKey() {
-        return "service." + name().toLowerCase();
+        return "service." + name().toLowerCase(Locale.ROOT);
     }
 
     public Location location() {

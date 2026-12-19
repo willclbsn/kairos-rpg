@@ -10,6 +10,8 @@ import kairos.game.Effect.Hunt;
 import kairos.game.Effect.Recover;
 import kairos.game.Effect.Setback;
 
+import java.util.Locale;
+
 import static kairos.content.ItemType.ANTIDOTE;
 import static kairos.content.ItemType.SMALL_HEALTH_POTION;
 import static kairos.content.Material.HERB;
@@ -58,7 +60,7 @@ public enum Activity {
     }
 
     public String nameKey() {
-        return "activity." + name().toLowerCase().replace('_', '-');
+        return "activity." + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     public Location location() {

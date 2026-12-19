@@ -18,6 +18,7 @@ import kairos.combat.Tactic;
 import kairos.game.Dice;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import static kairos.combat.Affinity.RESIST;
@@ -113,7 +114,7 @@ public enum EnemyType {
     }
 
     public String nameKey() {
-        return "enemy." + name().toLowerCase().replace('_', '-');
+        return "enemy." + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     public Rank rank() {

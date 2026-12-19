@@ -248,7 +248,7 @@ public final class GameScreen {
             case GameEvent.Recovered recovered -> terminal.show(recoveredText(recovered));
             case GameEvent.BattleEnded ended -> {
                 terminal.blankLine();
-                terminal.show(style.bold(messages.get("battle.ending." + ended.ending().name().toLowerCase())));
+                terminal.show(style.bold(messages.get("battle.ending." + Wording.key(ended.ending()))));
             }
             case GameEvent.BountyPaid bounty -> terminal.show(messages.get("game.bounty"));
             case GameEvent.GoldStolen stolen -> terminal.show(messages.get("game.gold-stolen", stolen.amount()));

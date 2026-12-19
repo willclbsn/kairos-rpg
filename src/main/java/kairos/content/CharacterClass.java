@@ -3,6 +3,8 @@ package kairos.content;
 import kairos.combat.Attributes;
 import kairos.combat.Resource;
 
+import java.util.Locale;
+
 public enum CharacterClass {
     WARRIOR(new Attributes(6, 2, 8, 4, 4), new Attributes(1, 0, 2, 0, 0), WeaponFamily.SWORD, Resource.TP),
     MAGE(new Attributes(2, 9, 4, 5, 4), new Attributes(0, 2, 1, 0, 0), WeaponFamily.STAFF, Resource.MANA),
@@ -22,7 +24,7 @@ public enum CharacterClass {
     }
 
     public String nameKey() {
-        return "class." + name().toLowerCase();
+        return "class." + name().toLowerCase(Locale.ROOT);
     }
 
     public Attributes attributesAt(int level) {

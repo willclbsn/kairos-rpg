@@ -1,5 +1,7 @@
 package kairos.content;
 
+import java.util.Locale;
+
 public enum WeaponFamily {
     SWORD(new TierValues(3, 6, 10, 15), TierValues.flat(0), 0),
     MACE(new TierValues(3, 6, 10, 15), TierValues.flat(0), 0),
@@ -18,7 +20,7 @@ public enum WeaponFamily {
     }
 
     public String nameKey() {
-        return "weapon." + name().toLowerCase();
+        return "weapon." + name().toLowerCase(Locale.ROOT);
     }
 
     public int attack(Tier tier) {

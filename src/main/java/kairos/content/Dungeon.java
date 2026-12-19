@@ -3,6 +3,7 @@ package kairos.content;
 import kairos.game.Dice;
 
 import java.util.List;
+import java.util.Locale;
 
 public enum Dungeon {
     DUNGEON_1(4, 3, EnemyType.BOSS_1,
@@ -27,7 +28,7 @@ public enum Dungeon {
     }
 
     public String nameKey() {
-        return "dungeon." + name().toLowerCase().replace('_', '-');
+        return "dungeon." + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     public int recommendedLevel() {

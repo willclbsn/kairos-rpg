@@ -10,6 +10,7 @@ import kairos.combat.SkillEffect.Shift;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import static kairos.combat.DamageType.FIRE;
 import static kairos.combat.DamageType.ICE;
@@ -62,7 +63,7 @@ public enum HeroSkill {
               SkillEffect effect) {
         this.owner = owner;
         this.level = level;
-        this.skill = new Skill("skill." + name().toLowerCase().replace('_', '-'), resource, cost, type, reach, power, effect);
+        this.skill = new Skill("skill." + name().toLowerCase(Locale.ROOT).replace('_', '-'), resource, cost, type, reach, power, effect);
     }
 
     public static List<Skill> known(CharacterClass characterClass, int level) {

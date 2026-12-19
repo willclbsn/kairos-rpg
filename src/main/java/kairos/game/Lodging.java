@@ -1,5 +1,7 @@
 package kairos.game;
 
+import java.util.Locale;
+
 public enum Lodging {
     TAVERN(10, 100),
     CAMP(0, 10);
@@ -13,7 +15,7 @@ public enum Lodging {
     }
 
     public String nameKey() {
-        return "lodging." + name().toLowerCase();
+        return "lodging." + name().toLowerCase(Locale.ROOT);
     }
 
     public int cost() {

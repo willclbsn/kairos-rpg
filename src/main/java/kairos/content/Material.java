@@ -1,5 +1,7 @@
 package kairos.content;
 
+import java.util.Locale;
+
 public enum Material implements Loot {
     LEATHER(6),
     ORE(10),
@@ -13,7 +15,7 @@ public enum Material implements Loot {
     }
 
     public String nameKey() {
-        return "material." + name().toLowerCase();
+        return "material." + name().toLowerCase(Locale.ROOT);
     }
 
     public int price() {

@@ -1,5 +1,7 @@
 package kairos.content;
 
+import java.util.Locale;
+
 public enum Tier {
     POOR,
     AVERAGE,
@@ -7,6 +9,6 @@ public enum Tier {
     GREAT;
 
     public String nameKey() {
-        return "tier." + name().toLowerCase();
+        return "tier." + name().toLowerCase(Locale.ROOT);
     }
 }

@@ -11,6 +11,7 @@ import kairos.combat.ItemEffect.RestoreMana;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -49,7 +50,7 @@ public enum ItemType {
     private final int dailyStock;
 
     ItemType(ItemEffect effect, int price, int dailyStock) {
-        this.item = new Item("item." + name().toLowerCase().replace('_', '-'), effect);
+        this.item = new Item("item." + name().toLowerCase(Locale.ROOT).replace('_', '-'), effect);
         this.price = price;
         this.dailyStock = dailyStock;
     }

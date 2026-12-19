@@ -6,6 +6,7 @@ import kairos.content.EnemyType;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public enum Location {
     VILLAGE,
@@ -36,7 +37,7 @@ public enum Location {
     }
 
     public String nameKey() {
-        return "location." + name().toLowerCase().replace('_', '-');
+        return "location." + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     public List<Activity> activities() {

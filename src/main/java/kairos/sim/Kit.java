@@ -4,6 +4,7 @@ import kairos.combat.Bag;
 import kairos.content.ItemType;
 
 import java.util.List;
+import java.util.Locale;
 
 import static kairos.content.ItemType.AGILITY_BOOST;
 import static kairos.content.ItemType.ANTIDOTE;
@@ -32,7 +33,7 @@ public enum Kit {
     }
 
     public String nameKey() {
-        return "sim.kit." + name().toLowerCase();
+        return "sim.kit." + name().toLowerCase(Locale.ROOT);
     }
 
     public Bag bag() {
