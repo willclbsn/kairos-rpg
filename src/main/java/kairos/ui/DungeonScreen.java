@@ -48,6 +48,8 @@ final class DungeonScreen {
         }
         if (run.won()) {
             showVictory(run, dungeon);
+        } else if (run.timeUp()) {
+            showTimeUp(run, dungeon);
         } else if (!run.over()) {
             terminal.blankLine();
             terminal.show(messages.get("dungeon.left", name));
@@ -62,8 +64,11 @@ final class DungeonScreen {
                     ? messages.get("dungeon.next-boss")
                     : messages.get("dungeon.next", expedition.cleared() + 1)));
             terminal.show(option(BAG, messages.get("game.inventory")));
-            terminal.show(option(LEAVE, messages.get("dungeon.leave")));
-            int choice = read(LEAVE, BAG);
+            boolean canLeave = expedition.canLeave();
+            if (canLeave) {
+                terminal.show(option(LEAVE, messages.get("dungeon.leave")));
+            }
+            int choice = read(canLeave ? LEAVE : ONWARD, BAG);
             if (choice == ONWARD) {
                 return true;
             }
@@ -80,6 +85,12 @@ final class DungeonScreen {
         terminal.show(style.bold(messages.get("game.victory")));
         terminal.show(messages.get("game.won", messages.get(dungeon.boss().nameKey()), run.day(), run.hero().level()));
         terminal.show(messages.get("game.thanks"));
+    }
+
+    private void showTimeUp(Run run, Dungeon dungeon) {
+        terminal.blankLine();
+        terminal.show(style.bold(messages.get("game.time-up-title")));
+        terminal.show(messages.get("game.time-up", messages.get(dungeon.boss().nameKey()), run.day(), run.hero().level()));
     }
 
     private String status(Hero hero, Expedition expedition) {

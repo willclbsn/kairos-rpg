@@ -40,8 +40,8 @@ class GameScreenTest {
     void aFirstDayVisitsTheOpenPlacesAndEndsAtTheCamp() {
         play("1\n1\n1\n2\n1\n3\n1\n2\n0\n1\n", TestDice.lucky());
         String text = text();
-        assertTrue(text.contains("=== Dia 1 ==="));
-        assertTrue(text.contains("Guerreiro nível 1 (XP 0/50) | Vida 70/70 | Ouro 50 | Ações 3/3"));
+        assertTrue(text.contains("=== Dia 1 de 15 ==="));
+        assertTrue(text.contains("Dia 1 de 15 | Guerreiro nível 1 (XP 0/50) | Vida 70/70 | Ouro 50 | Ações 3/3"));
         assertTrue(text.contains("1 - Ajudar Moradores (1 ação)"));
         assertTrue(text.contains("Você ajuda os moradores, que pagam pelo serviço."));
         assertTrue(text.contains("  +8 de ouro"));
@@ -51,7 +51,7 @@ class GameScreenTest {
         assertTrue(text.contains("1 - Taverna: recupera toda a vida, 10 de ouro"));
         assertTrue(text.contains("2 - Acampamento: recupera 40% da vida, grátis"));
         assertTrue(text.contains("Você passa a noite no acampamento."));
-        assertTrue(text.contains("=== Dia 2 ==="));
+        assertTrue(text.contains("=== Dia 2 de 15 ==="));
         assertTrue(text.contains("Guerreiro nível 1 (XP 8/50) | Vida 70/70 | Ouro 58 | Ações 3/3"));
     }
 
@@ -71,7 +71,7 @@ class GameScreenTest {
         play("1\n2\n1\n6\n1\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("1 - Masmorra 1 (o dia inteiro, nível recomendado 4) [só no início do dia]"));
-        assertTrue(text.contains(MESSAGES.get("error.start-of-day") + "\n\nGuerreiro nível 1 (XP 5/50) | Vida 70/70 | Ouro 50 | Ações 2/3"));
+        assertTrue(text.contains(MESSAGES.get("error.start-of-day") + "\n\nDia 1 de 15 | Guerreiro nível 1 (XP 5/50) | Vida 70/70 | Ouro 50 | Ações 2/3"));
     }
 
     @Test
@@ -81,7 +81,7 @@ class GameScreenTest {
         assertTrue(text.contains("Masmorra\n1 - Masmorra 1 (o dia inteiro, nível recomendado 4)\n0 - Voltar"));
         assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n\nEsqueleto aparece!"));
         assertTrue(text.contains("Você fugiu da luta.\n\nVocê sai da Masmorra 1.\n\nO dia 1 terminou. Onde você passa a noite?"));
-        assertTrue(text.contains("=== Dia 2 ==="));
+        assertTrue(text.contains("=== Dia 2 de 15 ==="));
     }
 
     @Test
@@ -134,7 +134,7 @@ class GameScreenTest {
         assertTrue(text.contains("2 - Magia: 9"));
         assertTrue(text.contains("Você tem 1 ponto de atributo para distribuir."));
         assertTrue(text.contains("  Magia sobe para 12."));
-        assertTrue(text.contains("Mago nível 2 (XP 10/100) | Vida 60/60 | Mana 60/60 | Ouro 50 | Ações 3/3"));
+        assertTrue(text.contains("Dia 2 de 15 | Mago nível 2 (XP 10/100) | Vida 60/60 | Mana 60/60 | Ouro 50 | Ações 3/3"));
     }
 
     @Test
@@ -151,7 +151,7 @@ class GameScreenTest {
         play("1\n8\n0\n8\n1\n2\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("Ainda restam 3 ações. Encerrar o dia mesmo assim?"));
-        assertTrue(text.contains("=== Dia 2 ==="));
+        assertTrue(text.contains("=== Dia 2 de 15 ==="));
     }
 
     @Test
@@ -160,7 +160,7 @@ class GameScreenTest {
         String text = text();
         assertTrue(text.contains("1 - Taverna: recupera toda a vida, 10 de ouro [sem ouro]"));
         assertTrue(text.contains(MESSAGES.get("error.no-gold")));
-        assertTrue(text.contains("=== Dia 7 ==="));
+        assertTrue(text.contains("=== Dia 7 de 15 ==="));
     }
 
     @Test
@@ -218,6 +218,19 @@ class GameScreenTest {
     }
 
     @Test
+    void theDaysCountDownToTheDungeonOnTheLastOne() {
+        play("1\n" + "8\n1\n2\n".repeat(14), TestDice.lucky());
+        String text = text();
+        String warning = MESSAGES.get("game.last-night");
+        assertTrue(text.contains("O dia 14 terminou. Onde você passa a noite?\n" + warning + "\n"));
+        assertEquals(text.indexOf(warning), text.lastIndexOf(warning));
+        String lastDay = text.substring(text.indexOf("=== Dia 15 de 15 ==="));
+        assertTrue(lastDay.startsWith("=== Dia 15 de 15 ===\n\n" + MESSAGES.get("game.last-day")
+                + "\n\nVocê entra na Masmorra 1.\n\nEncontro 1 de 3\n"));
+        assertFalse(lastDay.contains(MESSAGES.get("game.end-day")));
+    }
+
+    @Test
     void rumorsBecomeNotesInTheInventory() {
         play("1\n1\n1\n7\n0\n0\n1\n", TestDice.rolling(85));
         String text = text();
@@ -235,13 +248,13 @@ class GameScreenTest {
     @Test
     void goingBackFromTheClassChoiceStartsNoGame() {
         play("0\n", TestDice.lucky());
-        assertFalse(text().contains("=== Dia 1 ==="));
+        assertFalse(text().contains("=== Dia 1 de 15 ==="));
     }
 
     @Test
     void closingTheInputEndsTheGameQuietly() {
         assertDoesNotThrow(() -> play("1\n1\n", TestDice.lucky()), "input closed");
-        assertTrue(text().contains("=== Dia 1 ==="));
+        assertTrue(text().contains("=== Dia 1 de 15 ==="));
     }
 
     @Test

@@ -26,6 +26,7 @@ import java.util.Optional;
 public final class Run {
 
     public static final int ACTIONS_PER_DAY = 3;
+    public static final int LAST_DAY = 15;
 
     private final Hero hero;
     private final Dice dice;
@@ -35,6 +36,7 @@ public final class Run {
     private int day = 1;
     private int actionsLeft = ACTIONS_PER_DAY;
     private boolean won;
+    private boolean timeUp;
 
     public Run(Hero hero, Dice dice, Tactic tactic, BattleLog battleLog) {
         this.hero = hero;
@@ -45,7 +47,19 @@ public final class Run {
     }
 
     public boolean over() {
-        return won || !hero.alive();
+        return won || timeUp || !hero.alive();
+    }
+
+    public boolean timeUp() {
+        return timeUp;
+    }
+
+    public boolean onLastDay() {
+        return day == LAST_DAY;
+    }
+
+    public Dungeon finalDungeon() {
+        return Location.DUNGEON.dungeons().getLast();
     }
 
     public boolean won() {
@@ -53,7 +67,7 @@ public final class Run {
     }
 
     public boolean canPerform(Activity activity) {
-        return !over() && activity.cost() <= actionsLeft;
+        return !over() && !onLastDay() && activity.cost() <= actionsLeft;
     }
 
     public void perform(Activity activity, GameLog log) {
@@ -83,7 +97,7 @@ public final class Run {
     }
 
     public void spendNight(Lodging lodging, GameLog log) {
-        if (over() || !canAfford(lodging)) {
+        if (over() || onLastDay() || !canAfford(lodging)) {
             throw new IllegalStateException("Cannot spend the night at " + lodging);
         }
         hero.pay(lodging.cost());
@@ -203,6 +217,10 @@ public final class Run {
 
     void win() {
         won = true;
+    }
+
+    void runOutOfTime() {
+        timeUp = true;
     }
 
     private void apply(Effect effect, Location location, GameLog log) {

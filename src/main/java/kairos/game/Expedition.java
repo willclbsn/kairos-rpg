@@ -55,6 +55,9 @@ public final class Expedition {
         Ending ending = run.fight(boss ? dungeon.boss() : dungeon.rollEncounter(dice), log);
         if (ending != Ending.VICTORY) {
             finished = true;
+            if (ending != Ending.DEFEAT && run.onLastDay()) {
+                run.runOutOfTime();
+            }
         } else if (boss) {
             finished = true;
             run.win();
@@ -66,8 +69,14 @@ public final class Expedition {
         }
     }
 
+    public boolean canLeave() {
+        return !finished() && !run.onLastDay();
+    }
+
     public void leave() {
-        requireOngoing();
+        if (!canLeave()) {
+            throw new IllegalStateException("The expedition cannot be left now");
+        }
         finished = true;
     }
 

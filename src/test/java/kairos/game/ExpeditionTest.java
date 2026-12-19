@@ -113,6 +113,72 @@ class ExpeditionTest {
         assertTrue(expedition.finished());
         assertEquals(0, expedition.cleared());
         assertFalse(run.over());
+        assertFalse(run.timeUp());
+    }
+
+    @Test
+    void theRunLastsFifteenDaysAndTheLastOneBelongsToTheDungeon() {
+        Run run = run(Hero.start(CharacterClass.WARRIOR), ATTACK);
+        assertEquals(15, Run.LAST_DAY);
+        assertFalse(run.onLastDay());
+        toLastDay(run);
+        assertEquals(15, run.day());
+        assertTrue(run.onLastDay());
+        assertFalse(run.canPerform(Activity.PRACTICE));
+        assertThrows(IllegalStateException.class, () -> run.perform(Activity.PRACTICE, events::add));
+        assertThrows(IllegalStateException.class, () -> run.spendNight(Lodging.CAMP, events::add));
+        assertTrue(run.canEnterDungeon());
+        assertEquals(Dungeon.DUNGEON_1, run.finalDungeon());
+    }
+
+    @Test
+    void thereIsNoLeavingTheDungeonOnTheLastDay() {
+        Run run = run(Heroes.champion(), ATTACK);
+        Expedition earlier = run.enter(Dungeon.DUNGEON_1);
+        assertTrue(earlier.canLeave());
+        earlier.leave();
+        assertFalse(earlier.canLeave());
+        toLastDay(run);
+        Expedition last = run.enter(Dungeon.DUNGEON_1);
+        assertFalse(last.canLeave());
+        assertThrows(IllegalStateException.class, last::leave);
+    }
+
+    @Test
+    void fleeingOnTheLastDayRunsOutTheClock() {
+        Run run = run(Hero.start(CharacterClass.WARRIOR), FLEE);
+        toLastDay(run);
+        Expedition expedition = run.enter(Dungeon.DUNGEON_1);
+        expedition.advance(events::add);
+        assertEquals(List.of(new BattleEnded(Ending.ESCAPE)), events);
+        assertTrue(expedition.finished());
+        assertTrue(run.timeUp());
+        assertTrue(run.over());
+        assertFalse(run.won());
+    }
+
+    @Test
+    void fallingOnTheLastDayIsStillADeath() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        Run run = run(hero, ATTACK);
+        toLastDay(run);
+        hero.lose(100);
+        run.enter(Dungeon.DUNGEON_1).advance(events::add);
+        assertEquals(List.of(new BattleEnded(Ending.DEFEAT), new Died(15, 1)), events);
+        assertTrue(run.over());
+        assertFalse(run.timeUp());
+    }
+
+    @Test
+    void beatingTheBossOnTheLastDayStillWins() {
+        Run run = run(Heroes.champion(), ATTACK);
+        toLastDay(run);
+        Expedition expedition = run.enter(Dungeon.DUNGEON_1);
+        while (!expedition.finished()) {
+            expedition.advance(events::add);
+        }
+        assertTrue(run.won());
+        assertFalse(run.timeUp());
     }
 
     @Test
@@ -138,6 +204,12 @@ class ExpeditionTest {
         assertEquals(new Event(1, "event.dungeon-chest", new Find(ItemType.REMEDY)), chests.get(2));
         assertEquals(new Event(1, "event.dungeon-chest", new Find(ItemType.SMALL_FIRE_STONE, ItemType.SMALL_ICE_STONE,
                 ItemType.SMALL_LIGHTNING_STONE, ItemType.SMALL_WIND_STONE)), chests.get(3));
+    }
+
+    private static void toLastDay(Run run) {
+        while (!run.onLastDay()) {
+            run.spendNight(Lodging.CAMP, GameLog.silent());
+        }
     }
 
     private static Run run(Hero hero, Tactic tactic) {

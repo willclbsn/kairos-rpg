@@ -91,6 +91,12 @@ public final class GameScreen {
             if (run.over()) {
                 return;
             }
+            if (run.onLastDay() && run.canEnterDungeon()) {
+                terminal.blankLine();
+                terminal.show(messages.get("game.last-day"));
+                dungeonScreen.explore(run, run.finalDungeon(), this::record);
+                continue;
+            }
             if (run.actionsLeft() == 0) {
                 spendNight(run);
                 continue;
@@ -192,6 +198,9 @@ public final class GameScreen {
     private void spendNight(Run run) {
         terminal.blankLine();
         terminal.show(style.bold(messages.get("game.night", run.day())));
+        if (run.day() == Run.LAST_DAY - 1) {
+            terminal.show(messages.get("game.last-night"));
+        }
         Lodging[] lodgings = Lodging.values();
         for (int i = 0; i < lodgings.length; i++) {
             Lodging lodging = lodgings[i];
@@ -274,12 +283,12 @@ public final class GameScreen {
         String key = hero.maxMana() > 0 ? "game.status-mana" : "game.status";
         return messages.get(key, messages.get(hero.characterClass().nameKey()), hero.level(), hero.experience(),
                 hero.experienceToNextLevel(), hero.hp(), hero.maxHp(), hero.gold(), run.actionsLeft(), Run.ACTIONS_PER_DAY,
-                hero.mana(), hero.maxMana());
+                hero.mana(), hero.maxMana(), run.day(), Run.LAST_DAY);
     }
 
     private void showDay(int day) {
         terminal.blankLine();
-        terminal.show(style.bold(messages.get("game.day", day)));
+        terminal.show(style.bold(messages.get("game.day", day, Run.LAST_DAY)));
     }
 
     private boolean confirm(String question) {

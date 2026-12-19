@@ -6,7 +6,9 @@ import kairos.combat.Tactic;
 import kairos.content.CharacterClass;
 import kairos.content.Dungeon;
 import kairos.game.GameEvent;
+import kairos.game.GameLog;
 import kairos.game.Hero;
+import kairos.game.Lodging;
 import kairos.game.Run;
 import kairos.i18n.Messages;
 import kairos.support.Heroes;
@@ -31,6 +33,7 @@ class DungeonScreenTest {
     private static final Messages MESSAGES = Messages.load(Locale.forLanguageTag("pt-BR"));
     private static final Tactic ATTACK = (actor, own, foes) -> new Action.Attack(foes.living().getFirst());
     private static final Tactic FIRE = (actor, own, foes) -> new Action.UseSkill(actor.profile().skills().getFirst(), foes.living().getFirst());
+    private static final Tactic FLEE = (actor, own, foes) -> new Action.Flee();
 
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private final List<GameEvent> events = new ArrayList<>();
@@ -91,6 +94,27 @@ class DungeonScreenTest {
     }
 
     @Test
+    void theLastDayOffersNoWayOut() {
+        Run run = run(Heroes.champion(), ATTACK);
+        toLastDay(run);
+        explore(run, "1\n1\n1\n");
+        String text = text();
+        assertTrue(text.contains("Encontros vencidos 1/3\n1 - Seguir para o encontro 2\n2 - Inventário\n"));
+        assertFalse(text.contains("Sair da masmorra"));
+        assertTrue(run.won());
+    }
+
+    @Test
+    void fleeingOnTheLastDayEndsTheGameWithTheBossStanding() {
+        Run run = run(Hero.start(CharacterClass.WARRIOR), FLEE);
+        toLastDay(run);
+        explore(run, "");
+        assertTrue(text().endsWith("\n" + MESSAGES.get("game.time-up-title") + "\n"
+                + MESSAGES.get("game.time-up", "Chefe 1", 15, 1) + "\n"));
+        assertTrue(run.timeUp());
+    }
+
+    @Test
     void fallingInTheDungeonLeavesTheEndToTheGameScreen() {
         Hero hero = Hero.start(CharacterClass.WARRIOR);
         hero.lose(100);
@@ -100,6 +124,12 @@ class DungeonScreenTest {
         assertTrue(text.endsWith("Encontro 1 de 3\n"));
         assertTrue(run.over());
         assertEquals(new GameEvent.Died(1, 1), events.getLast());
+    }
+
+    private static void toLastDay(Run run) {
+        while (!run.onLastDay()) {
+            run.spendNight(Lodging.CAMP, GameLog.silent());
+        }
     }
 
     private Run run(Hero hero, Tactic tactic) {
