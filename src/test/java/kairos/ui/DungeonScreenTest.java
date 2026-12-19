@@ -44,7 +44,7 @@ class DungeonScreenTest {
         explore(run, "0\n0\n0\n1\n");
         String text = text();
         assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n"));
-        assertTrue(text.contains("Guerreiro nível 8 (XP 22/190) | Vida 210/210 | Ouro 86 | Encontros vencidos 1/3\n"
+        assertTrue(text.contains("Dia 1 de 15 | Guerreiro nível 8 (XP 22/190) | Vida 210/210 | Ouro 86 | Encontros vencidos 1/3\n"
                 + "1 - Seguir para o encontro 2\n2 - Inventário\n0 - Sair da masmorra\n"));
         assertEquals(2, count(text, "Sair agora encerra o dia sem a luta contra o chefe. Sair mesmo assim?"));
         assertTrue(text.endsWith("Você sai da Masmorra 1.\n"));
@@ -90,7 +90,7 @@ class DungeonScreenTest {
     @Test
     void magesSeeTheirManaBetweenEncounters() {
         explore(run(Hero.start(CharacterClass.MAGE), FIRE), "0\n1\n");
-        assertTrue(text().contains("Mago nível 1 (XP 22/50) | Vida 22/50 | Mana 30/46 | Ouro 86 | Encontros vencidos 1/3"));
+        assertTrue(text().contains("Dia 1 de 15 | Mago nível 1 (XP 22/50) | Vida 22/50 | Mana 30/46 | Ouro 86 | Encontros vencidos 1/3"));
     }
 
     @Test

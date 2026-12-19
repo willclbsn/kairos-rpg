@@ -59,7 +59,7 @@ final class DungeonScreen {
     private boolean pressOn(Run run, Expedition expedition, GameLog log) {
         while (true) {
             terminal.blankLine();
-            terminal.show(status(run.hero(), expedition));
+            terminal.show(status(run, expedition));
             terminal.show(option(ONWARD, expedition.bossNext()
                     ? messages.get("dungeon.next-boss")
                     : messages.get("dungeon.next", expedition.cleared() + 1)));
@@ -93,11 +93,12 @@ final class DungeonScreen {
         terminal.show(messages.get("game.time-up", messages.get(dungeon.boss().nameKey()), run.day(), run.hero().level()));
     }
 
-    private String status(Hero hero, Expedition expedition) {
+    private String status(Run run, Expedition expedition) {
+        Hero hero = run.hero();
         String key = hero.maxMana() > 0 ? "dungeon.status-mana" : "dungeon.status";
         return messages.get(key, messages.get(hero.characterClass().nameKey()), hero.level(), hero.experience(),
                 hero.experienceToNextLevel(), hero.hp(), hero.maxHp(), hero.gold(), expedition.cleared(),
-                expedition.dungeon().encounters(), hero.mana(), hero.maxMana());
+                expedition.dungeon().encounters(), hero.mana(), hero.maxMana(), run.day(), Run.LAST_DAY);
     }
 
     private boolean confirm(String question) {
