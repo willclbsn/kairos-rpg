@@ -23,7 +23,7 @@ java -jar target/kairos-rpg.jar
 
 On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, runs the tests and builds the jar in `target`. If your terminal shows odd characters instead of colors, run the game with `--no-color` or set the `NO_COLOR` environment variable.
 
-The game starts in Portuguese if your system is in Portuguese, and in English otherwise. The main menu switches between the two languages; the choice isn't saved, so the game writes nothing to your computer.
+Every time it starts, the game asks you to choose between Portuguese and English. Your system's language comes first in the list, or English if the system is in another language, and the choice isn't saved, so the game writes nothing to your computer.
 
 ## Tests
 

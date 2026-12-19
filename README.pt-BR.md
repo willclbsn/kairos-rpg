@@ -23,7 +23,7 @@ java -jar target/kairos-rpg.jar
 
 No Windows, troque `./mvnw` por `.\mvnw.cmd`. O `package` compila o jogo, roda os testes e gera o jar em `target`. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
 
-O jogo começa em português se o seu sistema estiver em português e em inglês nos outros casos. O menu principal troca entre os dois idiomas; a escolha não é salva, então o jogo não grava nada no seu computador.
+Toda vez que abre, o jogo pede para escolher entre português e inglês. O idioma do sistema vem primeiro na lista, ou o inglês, se o sistema estiver em outro idioma, e a escolha não é salva, então o jogo não grava nada no seu computador.
 
 ## Testes
 
