@@ -14,9 +14,17 @@ public final class Terminal {
     private final Messages messages;
 
     public Terminal(InputStream input, PrintStream output, Messages messages) {
-        this.input = new Scanner(input);
+        this(new Scanner(input), output, messages);
+    }
+
+    private Terminal(Scanner input, PrintStream output, Messages messages) {
+        this.input = input;
         this.output = output;
         this.messages = messages;
+    }
+
+    public Terminal withMessages(Messages messages) {
+        return new Terminal(input, output, messages);
     }
 
     public void show(String text) {

@@ -14,6 +14,7 @@ import kairos.content.HeroSkill;
 import kairos.content.Rank;
 import kairos.content.Tier;
 import kairos.game.Dice;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 import kairos.ui.BattleScreen;
 import kairos.ui.InputClosedException;
@@ -28,7 +29,6 @@ import java.util.function.Function;
 
 public final class Arena {
 
-    private static final Locale LOCALE = Locale.forLanguageTag("pt-BR");
     private static final int MAX_LEVEL = 10;
     private static final int MAX_GROUP = 3;
     private static final int EXIT = 0;
@@ -55,7 +55,7 @@ public final class Arena {
                 seed = Long.parseLong(arg.substring("--seed=".length()));
             }
         }
-        Messages messages = Messages.load(LOCALE);
+        Messages messages = Messages.load(Language.system());
         Terminal terminal = new Terminal(System.in, System.out, messages);
         new Arena(terminal, messages, new Style(colors), new Dice(new Random(seed))).run();
     }
@@ -112,7 +112,7 @@ public final class Arena {
         Side enemies = setup.enemy().group(setup.count(), new EnemyTactic(dice));
         BattleResult result = new Battle(heroes, enemies, resolver, screen).fight();
         terminal.blankLine();
-        terminal.show(style.bold(messages.get("battle.ending." + result.ending().name().toLowerCase())));
+        terminal.show(style.bold(messages.get("battle.ending." + result.ending().name().toLowerCase(Locale.ROOT))));
     }
 
     private Optional<Setup> next(Setup setup) {

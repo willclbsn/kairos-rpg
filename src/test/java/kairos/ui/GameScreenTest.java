@@ -15,6 +15,7 @@ import kairos.game.Expedition;
 import kairos.game.Location;
 import kairos.game.Lodging;
 import kairos.game.Service;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameScreenTest {
 
-    private static final Messages MESSAGES = Messages.load(Locale.forLanguageTag("pt-BR"));
+    private static final Messages MESSAGES = Messages.load(Language.PORTUGUESE);
 
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
 

@@ -10,6 +10,7 @@ import kairos.game.GameLog;
 import kairos.game.Hero;
 import kairos.game.Lodging;
 import kairos.game.Run;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 import kairos.support.Heroes;
 import kairos.support.TestDice;
@@ -21,7 +22,6 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DungeonScreenTest {
 
-    private static final Messages MESSAGES = Messages.load(Locale.forLanguageTag("pt-BR"));
+    private static final Messages MESSAGES = Messages.load(Language.PORTUGUESE);
     private static final Tactic ATTACK = (actor, own, foes) -> new Action.Attack(foes.living().getFirst());
     private static final Tactic FIRE = (actor, own, foes) -> new Action.UseSkill(actor.profile().skills().getFirst(), foes.living().getFirst());
     private static final Tactic FLEE = (actor, own, foes) -> new Action.Flee();

@@ -16,6 +16,7 @@ import kairos.content.EnemyType;
 import kairos.content.HeroBuild;
 import kairos.content.Tier;
 import kairos.game.Dice;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 
 import java.util.List;
@@ -24,7 +25,6 @@ import java.util.Random;
 
 public final class Simulation {
 
-    private static final Locale LOCALE = Locale.forLanguageTag("pt-BR");
     private static final int DEFAULT_FIGHTS = 1000;
 
     private static final List<Scenario> SCENARIOS = List.of(
@@ -42,6 +42,7 @@ public final class Simulation {
             new DungeonRun(Dungeon.DUNGEON_1, 5, Tier.AVERAGE, Kit.DUNGEON));
 
     private final Messages messages;
+    private final Locale locale;
     private final Dice dice;
     private final Resolver resolver;
     private final Tactic enemyTactic;
@@ -50,6 +51,7 @@ public final class Simulation {
 
     private Simulation(Messages messages, Dice dice, int fights) {
         this.messages = messages;
+        this.locale = messages.language().locale();
         this.dice = dice;
         this.resolver = new Resolver(dice);
         this.enemyTactic = new EnemyTactic(dice);
@@ -66,7 +68,7 @@ public final class Simulation {
                 seed = Long.parseLong(arg.substring("--seed=".length()));
             }
         }
-        Messages messages = Messages.load(LOCALE);
+        Messages messages = Messages.load(Language.system());
         System.out.println(messages.get("sim.title", fights, String.valueOf(seed)));
         new Simulation(messages, new Dice(new Random(seed)), fights).run();
     }
@@ -143,7 +145,7 @@ public final class Simulation {
         return messages.get("sim.row",
                 name(characterClass),
                 percent((double) tally.wins / fights),
-                String.format(LOCALE, "%4.1f", (double) tally.rounds / fights),
+                String.format(locale, "%4.1f", (double) tally.rounds / fights),
                 healthColumn(tally),
                 manaColumn(characterClass, tally),
                 itemsColumn(tally));
@@ -160,32 +162,32 @@ public final class Simulation {
     }
 
     private String name(CharacterClass characterClass) {
-        return String.format(LOCALE, "%-10s", messages.get(characterClass.nameKey()));
+        return String.format(locale, "%-10s", messages.get(characterClass.nameKey()));
     }
 
     private String healthColumn(Tally tally) {
         if (tally.wins == 0) {
-            return String.format(LOCALE, "%4s", none());
+            return String.format(locale, "%4s", none());
         }
         return percent(tally.health / tally.wins);
     }
 
     private String manaColumn(CharacterClass characterClass, Tally tally) {
         if (characterClass.resource() != Resource.MANA || tally.wins == 0) {
-            return String.format(LOCALE, "%4s", none());
+            return String.format(locale, "%4s", none());
         }
         return percent(tally.mana / tally.wins);
     }
 
     private String itemsColumn(Tally tally) {
         if (tally.wins == 0) {
-            return String.format(LOCALE, "%3s", none());
+            return String.format(locale, "%3s", none());
         }
-        return String.format(LOCALE, "%3.1f", (double) tally.items / tally.wins);
+        return String.format(locale, "%3.1f", (double) tally.items / tally.wins);
     }
 
     private String percent(double ratio) {
-        return String.format(LOCALE, "%3d%%", Math.round(100 * ratio));
+        return String.format(locale, "%3d%%", Math.round(100 * ratio));
     }
 
     private String none() {

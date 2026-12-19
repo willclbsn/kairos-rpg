@@ -23,6 +23,7 @@ import kairos.content.EnemyType;
 import kairos.content.HeroBuild;
 import kairos.content.ItemType;
 import kairos.content.Tier;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 import kairos.support.Fighters;
 import kairos.support.TestDice;
@@ -33,7 +34,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -201,7 +201,7 @@ class BattleScreenTest {
     }
 
     private BattleScreen screen(String input) {
-        Messages messages = Messages.load(Locale.forLanguageTag("pt-BR"));
+        Messages messages = Messages.load(Language.PORTUGUESE);
         ByteArrayInputStream in = new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8));
         PrintStream out = new PrintStream(output, true, StandardCharsets.UTF_8);
         Terminal terminal = new Terminal(in, out, messages);

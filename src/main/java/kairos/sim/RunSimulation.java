@@ -9,6 +9,7 @@ import kairos.game.Expedition;
 import kairos.game.GameLog;
 import kairos.game.Hero;
 import kairos.game.Run;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 
 import java.util.List;
@@ -18,18 +19,19 @@ import java.util.Random;
 
 public final class RunSimulation {
 
-    private static final Locale LOCALE = Locale.forLanguageTag("pt-BR");
     private static final int DEFAULT_RUNS = 2000;
     private static final int READY_BY = 12;
     private static final List<CharacterClass> CLASSES = List.of(CharacterClass.WARRIOR, CharacterClass.MAGE);
 
     private final Messages messages;
+    private final Locale locale;
     private final Dice dice;
     private final int runs;
     private final int recommended = Dungeon.DUNGEON_1.recommendedLevel();
 
     private RunSimulation(Messages messages, Dice dice, int runs) {
         this.messages = messages;
+        this.locale = messages.language().locale();
         this.dice = dice;
         this.runs = runs;
     }
@@ -44,7 +46,7 @@ public final class RunSimulation {
                 seed = Long.parseLong(arg.substring("--seed=".length()));
             }
         }
-        Messages messages = Messages.load(LOCALE);
+        Messages messages = Messages.load(Language.system());
         System.out.println(messages.get("sim.runs.title", runs, String.valueOf(seed)));
         new RunSimulation(messages, new Dice(new Random(seed)), runs).run();
     }
@@ -133,16 +135,16 @@ public final class RunSimulation {
                 average(tally.visitLevels, tally.visits), percent(tally.firstWins, tally.visits),
                 percent(tally.firstDeaths, tally.visits), percent(tally.firstLeaves, tally.visits)));
         System.out.println(messages.get("sim.runs.end", percent(tally.wins, runs), average(tally.winDays, tally.wins),
-                tally.wins == 0 ? messages.get("sim.none") : String.format(LOCALE, "%d%%", Math.round(tally.winHealth / tally.wins)),
+                tally.wins == 0 ? messages.get("sim.none") : String.format(locale, "%d%%", Math.round(tally.winHealth / tally.wins)),
                 percent(tally.deaths, runs), percent(tally.timeUps, runs)));
     }
 
     private String percent(int count, int total) {
-        return total == 0 ? messages.get("sim.none") : String.format(LOCALE, "%d%%", Math.round(100.0 * count / total));
+        return total == 0 ? messages.get("sim.none") : String.format(locale, "%d%%", Math.round(100.0 * count / total));
     }
 
     private String average(long sum, int count) {
-        return count == 0 ? messages.get("sim.none") : String.format(LOCALE, "%.1f", (double) sum / count);
+        return count == 0 ? messages.get("sim.none") : String.format(locale, "%.1f", (double) sum / count);
     }
 
     private enum Visit {

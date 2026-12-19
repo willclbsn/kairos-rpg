@@ -12,6 +12,7 @@ import kairos.game.GameEvent;
 import kairos.game.Hero;
 import kairos.game.Run;
 import kairos.game.Ware;
+import kairos.i18n.Language;
 import kairos.i18n.Messages;
 import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
@@ -22,14 +23,13 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShopScreenTest {
 
-    private static final Messages MESSAGES = Messages.load(Locale.forLanguageTag("pt-BR"));
+    private static final Messages MESSAGES = Messages.load(Language.PORTUGUESE);
     private static final Tactic ATTACK = (actor, own, foes) -> new Action.Attack(foes.living().getFirst());
 
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
