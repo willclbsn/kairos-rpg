@@ -2,7 +2,7 @@ package kairos.game;
 
 public enum Lodging {
     TAVERN(10, 100),
-    CAMP(0, 40);
+    CAMP(0, 10);
 
     private final int cost;
     private final int percent;

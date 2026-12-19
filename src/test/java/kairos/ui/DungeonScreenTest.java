@@ -44,7 +44,7 @@ class DungeonScreenTest {
         explore(run, "0\n0\n0\n1\n");
         String text = text();
         assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n"));
-        assertTrue(text.contains("Guerreiro nível 8 (XP 22/400) | Vida 210/210 | Ouro 86 | Encontros vencidos 1/3\n"
+        assertTrue(text.contains("Guerreiro nível 8 (XP 22/190) | Vida 210/210 | Ouro 86 | Encontros vencidos 1/3\n"
                 + "1 - Seguir para o encontro 2\n2 - Inventário\n0 - Sair da masmorra\n"));
         assertEquals(2, count(text, "Sair agora encerra o dia sem a luta contra o chefe. Sair mesmo assim?"));
         assertTrue(text.endsWith("Você sai da Masmorra 1.\n"));
@@ -61,7 +61,7 @@ class DungeonScreenTest {
         assertTrue(text.contains("Encontro 3 de 3"));
         assertTrue(text.contains("Encontros vencidos 3/3\n1 - Seguir para o chefe\n"));
         assertTrue(text.contains("\nSala do chefe\n"));
-        assertTrue(text.endsWith("=== Você venceu! ===\nVocê derrotou o Chefe 1 no dia 1, no nível 8.\n"
+        assertTrue(text.endsWith("=== Você venceu! ===\nVocê derrotou o Chefe 1 no dia 1, no nível 9.\n"
                 + "Por enquanto, a aventura termina aqui. Obrigado por jogar!\n"));
         assertFalse(text.contains("Você sai da Masmorra 1."));
         assertTrue(run.won());
@@ -84,7 +84,7 @@ class DungeonScreenTest {
         explore(run(hero, ATTACK), "6\n0\n1\n");
         String text = text();
         assertTrue(text.contains("Você tem 3 pontos de atributo para distribuir."));
-        assertTrue(text.contains("Guerreiro nível 9 (XP 12/450)"));
+        assertTrue(text.contains("Guerreiro nível 9 (XP 12/210)"));
     }
 
     @Test

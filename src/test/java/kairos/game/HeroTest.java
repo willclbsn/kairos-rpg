@@ -41,21 +41,21 @@ class HeroTest {
     }
 
     @Test
-    void eachLevelNeedsFiftyExperienceTimesTheCurrentLevel() {
+    void eachLevelNeedsThirtyExperiencePlusTwentyPerLevel() {
         Hero hero = Hero.start(CharacterClass.WARRIOR);
         assertEquals(50, hero.experienceToNextLevel());
         assertEquals(0, hero.gainExperience(49));
         assertEquals(1, hero.gainExperience(1));
         assertEquals(2, hero.level());
         assertEquals(0, hero.experience());
-        assertEquals(100, hero.experienceToNextLevel());
+        assertEquals(70, hero.experienceToNextLevel());
         assertEquals(3, hero.points());
     }
 
     @Test
     void oneBigGainCanRaiseSeveralLevels() {
         Hero hero = Hero.start(CharacterClass.WARRIOR);
-        assertEquals(2, hero.gainExperience(160));
+        assertEquals(2, hero.gainExperience(130));
         assertEquals(3, hero.level());
         assertEquals(10, hero.experience());
         assertEquals(6, hero.points());

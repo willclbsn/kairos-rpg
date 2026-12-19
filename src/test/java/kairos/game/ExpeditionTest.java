@@ -83,8 +83,9 @@ class ExpeditionTest {
         assertTrue(run.won());
         assertTrue(run.over());
         assertTrue(expedition.finished());
+        int end = events.lastIndexOf(new BattleEnded(Ending.VICTORY));
         assertEquals(List.of(new BattleEnded(Ending.VICTORY), new GoldGained(80), new ExperienceGained(150)),
-                events.subList(events.size() - 3, events.size()));
+                events.subList(end, end + 3));
         assertThrows(IllegalStateException.class, () -> expedition.advance(events::add));
         assertFalse(run.canEnterDungeon());
         assertFalse(run.canPerform(Activity.PRACTICE));

@@ -49,7 +49,7 @@ class GameScreenTest {
         assertTrue(text.contains("  Nada a recuperar."));
         assertTrue(text.contains("O dia 1 terminou. Onde você passa a noite?"));
         assertTrue(text.contains("1 - Taverna: recupera toda a vida, 10 de ouro"));
-        assertTrue(text.contains("2 - Acampamento: recupera 40% da vida, grátis"));
+        assertTrue(text.contains("2 - Acampamento: recupera 10% da vida, grátis"));
         assertTrue(text.contains("Você passa a noite no acampamento."));
         assertTrue(text.contains("=== Dia 2 de 15 ==="));
         assertTrue(text.contains("Guerreiro nível 1 (XP 8/50) | Vida 70/70 | Ouro 58 | Ações 3/3"));
@@ -124,7 +124,7 @@ class GameScreenTest {
         assertTrue(text.contains("6 - Modelo da classe: +1 de Força, +2 de Vitalidade por nível"));
         assertTrue(text.contains("  Força sobe para 7."));
         assertTrue(text.contains("  Vitalidade sobe para 10."));
-        assertTrue(text.contains("Guerreiro nível 2 (XP 10/100) | Vida 90/90 | Ouro 40 | Ações 3/3"));
+        assertTrue(text.contains("Guerreiro nível 2 (XP 10/70) | Vida 90/90 | Ouro 40 | Ações 3/3"));
     }
 
     @Test
@@ -134,7 +134,7 @@ class GameScreenTest {
         assertTrue(text.contains("2 - Magia: 9"));
         assertTrue(text.contains("Você tem 1 ponto de atributo para distribuir."));
         assertTrue(text.contains("  Magia sobe para 12."));
-        assertTrue(text.contains("Dia 2 de 15 | Mago nível 2 (XP 10/100) | Vida 60/60 | Mana 60/60 | Ouro 50 | Ações 3/3"));
+        assertTrue(text.contains("Dia 2 de 15 | Mago nível 2 (XP 10/70) | Vida 60/60 | Mana 60/60 | Ouro 50 | Ações 3/3"));
     }
 
     @Test

@@ -128,11 +128,11 @@ class RunTest {
     }
 
     @Test
-    void theCampIsFreeAndRestoresFortyPercent() {
+    void theCampIsFreeAndRestoresTenPercent() {
         Run run = run(TestDice.lucky());
         run.hero().lose(50);
         run.spendNight(Lodging.CAMP, events::add);
-        assertEquals(new Recovered(28, 0), events.get(1));
+        assertEquals(new Recovered(7, 0), events.get(1));
         assertEquals(50, run.hero().gold());
     }
 
@@ -302,7 +302,7 @@ class RunTest {
         run.hero().earn(500);
         Ware sword = new Ware.Gear(new Weapon(WeaponFamily.SWORD, Tier.GOOD));
         assertFalse(run.canBuy(sword));
-        run.hero().gainExperience(500);
+        run.hero().gainExperience(320);
         assertEquals(5, run.hero().level());
         assertTrue(run.canBuy(sword));
     }

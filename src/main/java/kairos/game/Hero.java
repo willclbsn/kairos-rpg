@@ -20,7 +20,8 @@ import java.util.List;
 
 public final class Hero {
 
-    public static final int EXPERIENCE_PER_LEVEL = 50;
+    public static final int BASE_EXPERIENCE = 30;
+    public static final int EXPERIENCE_PER_LEVEL = 20;
     public static final int POINTS_PER_LEVEL = 3;
     private static final int STARTING_GOLD = 50;
     private static final int STARTING_POTIONS = 2;
@@ -80,7 +81,7 @@ public final class Hero {
     }
 
     public int experienceToNextLevel() {
-        return EXPERIENCE_PER_LEVEL * level;
+        return BASE_EXPERIENCE + EXPERIENCE_PER_LEVEL * level;
     }
 
     public int gainExperience(int amount) {
