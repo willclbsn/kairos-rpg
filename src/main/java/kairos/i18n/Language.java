@@ -28,9 +28,4 @@ public enum Language {
     public Locale locale() {
         return locale;
     }
-
-    public Language next() {
-        Language[] languages = values();
-        return languages[(ordinal() + 1) % languages.length];
-    }
 }

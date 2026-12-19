@@ -31,12 +31,6 @@ class LanguageTest {
     }
 
     @Test
-    void theNextLanguageGoesRoundAllOfThem() {
-        assertEquals(Language.ENGLISH, Language.PORTUGUESE.next());
-        assertEquals(Language.PORTUGUESE, Language.ENGLISH.next());
-    }
-
-    @Test
     void eachLanguageLoadsItsOwnTextsAndNumbers() {
         Messages portuguese = Messages.load(Language.PORTUGUESE);
         Messages english = Messages.load(Language.ENGLISH);

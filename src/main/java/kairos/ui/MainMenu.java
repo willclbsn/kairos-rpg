@@ -8,13 +8,12 @@ import java.util.OptionalInt;
 public final class MainMenu {
 
     private static final int NEW_GAME = 1;
-    private static final int LANGUAGE = 2;
     private static final int EXIT = 0;
 
+    private final Terminal terminal;
+    private final Messages messages;
     private final Style style;
     private final Dice dice;
-    private Terminal terminal;
-    private Messages messages;
 
     public MainMenu(Terminal terminal, Messages messages, Style style, Dice dice) {
         this.terminal = terminal;
@@ -33,26 +32,19 @@ public final class MainMenu {
             }
             switch (choice.getAsInt()) {
                 case NEW_GAME -> new GameScreen(terminal, messages, style, dice).play();
-                case LANGUAGE -> switchLanguage();
                 default -> terminal.show(messages.get("error.invalid-option"));
             }
             terminal.blankLine();
         }
     }
 
-    private void switchLanguage() {
-        messages = Messages.load(messages.language().next());
-        terminal = terminal.withMessages(messages);
-    }
-
     private void render() {
         terminal.show(style.bold("=== " + messages.get("game.title") + " ==="));
-        terminal.show(option(NEW_GAME, messages.get("menu.new-game")));
-        terminal.show(option(LANGUAGE, Messages.load(messages.language().next()).get("language.name")));
-        terminal.show(option(EXIT, messages.get("menu.exit")));
+        terminal.show(option(NEW_GAME, "menu.new-game"));
+        terminal.show(option(EXIT, "menu.exit"));
     }
 
-    private String option(int number, String label) {
-        return number + " - " + label;
+    private String option(int number, String key) {
+        return number + " - " + messages.get(key);
     }
 }

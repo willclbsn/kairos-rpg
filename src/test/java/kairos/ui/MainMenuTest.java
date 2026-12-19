@@ -25,27 +25,13 @@ class MainMenuTest {
     }
 
     @Test
-    void theMenuOffersTheOtherLanguageInItsOwnName() {
-        assertTrue(play(Language.PORTUGUESE, "0\n").contains("2 - English"));
-        assertTrue(play(Language.ENGLISH, "0\n").contains("2 - Português"));
-    }
-
-    @Test
-    void switchingTheLanguageChangesTheMenuThePromptsAndTheGame() {
-        String text = play(Language.PORTUGUESE, "2\n1\n0\n0\n");
-        String after = text.substring(text.indexOf("1 - New game"));
-        assertTrue(after.contains("2 - Português"));
-        assertTrue(after.contains("Enter the number of your choice:"));
-        assertTrue(after.contains("Choose your character class:"));
-        assertTrue(after.contains("See you next time!"));
-        assertFalse(after.contains("Digite o número correspondente:"));
-    }
-
-    @Test
-    void switchingTwiceComesBackToTheFirstLanguage() {
-        String text = play(Language.ENGLISH, "2\n2\n0\n");
-        assertTrue(text.contains("1 - Novo jogo"));
-        assertTrue(text.strip().endsWith("See you next time!"));
+    void theMenuAndTheGameUseTheChosenLanguage() {
+        String text = play(Language.ENGLISH, "1\n0\n0\n");
+        assertTrue(text.contains("1 - New game"));
+        assertTrue(text.contains("0 - Exit"));
+        assertTrue(text.contains("Enter the number of your choice:"));
+        assertTrue(text.contains("Choose your character class:"));
+        assertTrue(text.contains("See you next time!"));
     }
 
     private String play(Language language, String input) {
