@@ -10,7 +10,7 @@ Everything runs in the terminal, on purpose.
 
 ## Status
 
-Early development, started in December 2026. Most of the combat system, with attacks, skills, items, escaping, buffs and debuffs and conditions such as poison and sleep, is in place, and fights can be played in a test arena. A new game already runs day by day: you pick a class, spend three actions a day in the village, the training ground, the tavern, the forest and the guild, fight what you find, earn experience, gold and levels, and choose where to spend the night. Without spending actions, you can buy and sell at the village shop, which restocks every day, drink potions between fights and change your weapon and armor. Some enemies leave weapons behind, which go to the inventory and can be sold. The dungeon takes a whole day: three fights in a row, with a chance of a chest after each one, and then the boss, unless you leave first. Rumors in the village and guild investigations leave notes in the inventory that hint at the boss's weak spot without spelling it out. The game lasts 15 days: on the last one, you go down to the dungeon with whatever you have, and there is no way out. If your hero falls, the game is over, and beating the boss wins it. That closes the first stage, a base of the game that can be played from start to finish, with its numbers balanced by a simulation of whole runs.
+Early development, started in December 2026. The first stage is done and can be played from start to finish: over 15 days, with three actions a day, you train, explore the forest and take on missions to face the dungeon and its boss. The [class guide](docs/classes.md) and the [bestiary](docs/bestiary.md) cover what is in the game so far.
 
 ## How to run
 
@@ -23,13 +23,15 @@ java -jar target/kairos-rpg.jar
 
 On Windows, replace `./mvnw` with `.\mvnw.cmd`. `package` compiles the game, runs the tests and builds the jar in `target`. If your terminal shows odd characters instead of colors, run the game with `--no-color` or set the `NO_COLOR` environment variable.
 
+The game starts in Portuguese if your system is in Portuguese, and in English otherwise. The main menu switches between the two languages; the choice isn't saved, so the game writes nothing to your computer.
+
 ## Tests
 
 ```bash
 ./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels, nights, the shop, the inventory and the dungeon), the game content (classes, equipment, items, enemies and the dungeon) and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels, nights, the shop, the inventory and the dungeon), the game content (classes, equipment, items, enemies and the dungeon), the texts in both languages and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
 
 ## Combat simulation
 
@@ -65,7 +67,7 @@ The arena plays a single fight in the terminal, to try the combat by hand. You p
 java -cp target/kairos-rpg.jar kairos.sim.Arena
 ```
 
-Like the simulation, it accepts `--seed`, and like the game, `--no-color`.
+Like the simulation, it accepts `--seed`, and like the game, `--no-color`. The simulations and the arena also use the system language, with no option to switch it.
 
 ## Project structure
 
@@ -75,12 +77,12 @@ src/main/java/kairos
 ├── combat       actions, turns and battles
 ├── content      classes, skills, items, enemies and dungeons, as data
 ├── game         the hero, days, activities and events, the shop, the dungeon, and Dice
-├── i18n         Messages
+├── i18n         Language and Messages
 ├── sim          combat and run simulations and test arena
 └── ui           Terminal, Style, the menus and the game, shop, inventory, level-up, dungeon and battle screens
 ```
 
-The game texts live in `src/main/resources`, and the tests in `src/test/java`, in the same packages as the code they test.
+The game texts, in Portuguese and English, live in `src/main/resources`, and the tests in `src/test/java`, in the same packages as the code they test. The guides live in `docs`.
 
 ## License
 

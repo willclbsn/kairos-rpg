@@ -10,7 +10,7 @@ Tudo roda no terminal, de propósito.
 
 ## Situação
 
-Em desenvolvimento, desde dezembro de 2026. A maior parte do sistema de combate, com ataques, habilidades, itens, fuga, buffs, debuffs e condições como veneno e sono, está pronta, e as lutas podem ser jogadas numa arena de teste. Um novo jogo já corre dia a dia: você escolhe a classe, gasta três ações por dia na vila, no campo de treino, na taverna, na floresta e na guilda, luta com o que encontrar, ganha experiência, ouro e níveis e escolhe onde passar a noite. Sem gastar ações, dá para comprar e vender na loja da vila, que repõe o estoque todo dia, tomar poções entre as lutas e trocar de arma e de armadura. Alguns inimigos deixam armas, que vão para o inventário e podem ser vendidas. A masmorra ocupa o dia inteiro: são três lutas seguidas, com chance de um baú depois de cada uma, e então o chefe, a menos que você saia antes. Os boatos da vila e as investigações da guilda deixam anotações no inventário, que dão a entender o ponto fraco do chefe sem dizê-lo. A partida dura 15 dias: no último, você desce à masmorra com o que tiver, sem poder sair. Se o herói cair, a partida acaba, e vencer o chefe dá a vitória. Isso fecha a primeira etapa, uma base do jogo que já dá para jogar do começo ao fim, com os números balanceados por uma simulação de partidas inteiras.
+Em desenvolvimento, desde dezembro de 2026. A primeira etapa está pronta e dá para jogar do começo ao fim: em 15 dias, com três ações por dia, você treina, explora a floresta e cumpre missões para encarar a masmorra e o seu chefe. O [guia de classes](docs/classes.pt-BR.md) e o [bestiário](docs/bestiary.pt-BR.md) mostram o que já existe no jogo.
 
 ## Como rodar
 
@@ -23,13 +23,15 @@ java -jar target/kairos-rpg.jar
 
 No Windows, troque `./mvnw` por `.\mvnw.cmd`. O `package` compila o jogo, roda os testes e gera o jar em `target`. Se o seu terminal mostrar caracteres estranhos no lugar das cores, rode o jogo com `--no-color` ou defina a variável de ambiente `NO_COLOR`.
 
+O jogo começa em português se o seu sistema estiver em português e em inglês nos outros casos. O menu principal troca entre os dois idiomas; a escolha não é salva, então o jogo não grava nada no seu computador.
+
 ## Testes
 
 ```bash
 ./mvnw test
 ```
 
-Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja, o inventário e a masmorra), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra) e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja, o inventário e a masmorra), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra), os textos nos dois idiomas e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
 
 ## Simulação de combate
 
@@ -65,7 +67,7 @@ A arena roda uma luta avulsa no terminal, para testar o combate na mão. Você e
 java -cp target/kairos-rpg.jar kairos.sim.Arena
 ```
 
-Como a simulação, ela aceita `--seed`, e, como o jogo, `--no-color`.
+Como a simulação, ela aceita `--seed`, e, como o jogo, `--no-color`. As simulações e a arena também usam o idioma do sistema, sem opção de troca.
 
 ## Estrutura do projeto
 
@@ -75,12 +77,12 @@ src/main/java/kairos
 ├── combat       ações, turnos e batalhas
 ├── content      classes, habilidades, itens, inimigos e masmorras, como dados
 ├── game         o herói, os dias, as atividades e os eventos, a loja, a masmorra e o Dice
-├── i18n         Messages
+├── i18n         Language e Messages
 ├── sim          simulações de combate e de partidas e arena de teste
 └── ui           Terminal, Style, os menus e as telas da partida, da loja, do inventário, de subida de nível, da masmorra e de combate
 ```
 
-Os textos do jogo ficam em `src/main/resources`, e os testes, em `src/test/java`, nos mesmos pacotes do código que testam.
+Os textos do jogo, em português e inglês, ficam em `src/main/resources`, e os testes, em `src/test/java`, nos mesmos pacotes do código que testam. Os guias ficam em `docs`.
 
 ## Licença
 
