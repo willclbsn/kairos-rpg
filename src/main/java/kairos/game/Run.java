@@ -21,6 +21,7 @@ import kairos.content.Reward;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public final class Run {
 
@@ -222,6 +223,7 @@ public final class Run {
                 }
             }
             case Effect.Fight fight -> fight(location.rollEnemy(dice), log);
+            case Effect.Clue clue -> takeNote(log);
             case Effect.Hunt hunt -> {
                 Location ground = dice.pick(Location.huntingGrounds());
                 if (fight(ground.rollEnemy(dice), log) == Ending.VICTORY) {
@@ -258,6 +260,19 @@ public final class Run {
                     log.record(new GameEvent.EquipmentFound(equipment));
                 }
             }
+        }
+    }
+
+    private void takeNote(GameLog log) {
+        Optional<String> note = Location.DUNGEON.dungeons().stream()
+                .flatMap(dungeon -> dungeon.notes().stream())
+                .filter(candidate -> !hero.knows(candidate))
+                .findFirst();
+        if (note.isPresent()) {
+            hero.takeNote(note.get());
+            log.record(new GameEvent.NoteTaken(note.get()));
+        } else {
+            log.record(new GameEvent.NothingNew());
         }
     }
 

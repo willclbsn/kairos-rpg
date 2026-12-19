@@ -1,5 +1,6 @@
 package kairos.game;
 
+import kairos.game.Effect.Clue;
 import kairos.game.Effect.Coins;
 import kairos.game.Effect.Collect;
 import kairos.game.Effect.Experience;
@@ -25,7 +26,7 @@ public enum Activity {
     HELP_VILLAGERS(VILLAGE, 1, new EventTable(
             new Event(65, "event.help-paid", new Coins(8, 15), new Experience(3, 3)),
             new Event(20, "event.help-gift", new Find(SMALL_HEALTH_POTION, ANTIDOTE), new Experience(3, 3)),
-            new Event(10, "event.help-rumor", new Experience(3, 3)),
+            new Event(10, "event.help-rumor", new Clue(), new Experience(3, 3)),
             new Event(5, "event.help-grateful", new Coins(40, 40), new Experience(3, 3)))),
     REST(TAVERN, 1, new EventTable(
             new Event(100, "event.rest", new Recover(30)))),
@@ -37,7 +38,7 @@ public enum Activity {
     GUILD_MISSION(GUILD, 2, new EventTable(
             new Event(50, "event.guild-hunt", new Hunt(25, 40, 15)),
             new Event(30, "event.guild-delivery", new Coins(20, 30), new Experience(10, 10)),
-            new Event(10, "event.guild-investigation", new Coins(20, 20)),
+            new Event(10, "event.guild-investigation", new Clue(), new Coins(20, 20)),
             new Event(10, "event.guild-ambush", new Setback(15))));
 
     private final Location location;

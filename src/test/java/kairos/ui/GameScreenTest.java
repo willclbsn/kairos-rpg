@@ -218,6 +218,15 @@ class GameScreenTest {
     }
 
     @Test
+    void rumorsBecomeNotesInTheInventory() {
+        play("1\n1\n1\n7\n0\n0\n1\n", TestDice.rolling(85));
+        String text = text();
+        String note = MESSAGES.get("note.boss-1.thunder");
+        assertTrue(text.contains(MESSAGES.get("event.help-rumor") + "\n" + MESSAGES.get("game.note", note) + "\n  +3 de XP"));
+        assertTrue(text.contains(MESSAGES.get("section.notes") + "\n" + MESSAGES.get("inventory.note", note) + "\n0 - Voltar"));
+    }
+
+    @Test
     void droppedGearGoesToTheInventory() {
         play("1\n4\n1\n" + "1\n".repeat(80), TestDice.script(0, 90, 0));
         assertTrue(text().contains("  Você encontra: Adaga Média (vai para o inventário)."));
@@ -264,6 +273,9 @@ class GameScreenTest {
         for (Dungeon dungeon : Dungeon.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(dungeon.nameKey()), dungeon.name());
             assertDoesNotThrow(() -> MESSAGES.get(dungeon.boss().nameKey()), dungeon.name());
+            for (String note : dungeon.notes()) {
+                assertDoesNotThrow(() -> MESSAGES.get(note), note);
+            }
         }
         for (Event event : Expedition.CHESTS.events()) {
             assertDoesNotThrow(() -> MESSAGES.get(event.nameKey()), event.nameKey());

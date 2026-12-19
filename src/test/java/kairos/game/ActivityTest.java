@@ -42,6 +42,14 @@ class ActivityTest {
     }
 
     @Test
+    void rumorsAndInvestigationsBringClues() {
+        assertEquals(new Event(10, "event.help-rumor", new Effect.Clue(), new Effect.Experience(3, 3)),
+                Activity.HELP_VILLAGERS.events().events().get(2));
+        assertEquals(new Event(10, "event.guild-investigation", new Effect.Clue(), new Effect.Coins(20, 20)),
+                Activity.GUILD_MISSION.events().events().get(2));
+    }
+
+    @Test
     void theDungeonsAreEnteredFromTheDungeonOnly() {
         assertEquals(List.of(Dungeon.DUNGEON_1), Location.DUNGEON.dungeons());
         for (Location location : Location.values()) {

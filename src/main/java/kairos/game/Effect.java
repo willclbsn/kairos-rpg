@@ -38,4 +38,7 @@ public sealed interface Effect {
 
     record Hunt(int minGold, int maxGold, int experience) implements Effect {
     }
+
+    record Clue() implements Effect {
+    }
 }

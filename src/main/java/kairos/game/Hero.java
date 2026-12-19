@@ -28,6 +28,7 @@ public final class Hero {
     private final CharacterClass characterClass;
     private final Bag bag;
     private final List<Equipment> stash = new ArrayList<>();
+    private final List<String> notes = new ArrayList<>();
     private Weapon weapon;
     private Armor armor;
     private Attributes attributes;
@@ -239,6 +240,21 @@ public final class Hero {
 
     public List<Equipment> stash() {
         return List.copyOf(stash);
+    }
+
+    public void takeNote(String note) {
+        if (knows(note)) {
+            throw new IllegalStateException("The note " + note + " is already taken");
+        }
+        notes.add(note);
+    }
+
+    public boolean knows(String note) {
+        return notes.contains(note);
+    }
+
+    public List<String> notes() {
+        return List.copyOf(notes);
     }
 
     public Attributes attributes() {

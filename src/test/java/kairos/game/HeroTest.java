@@ -207,6 +207,18 @@ class HeroTest {
     }
 
     @Test
+    void notesAreKeptInTheOrderTheyAreTakenAndNeverTwice() {
+        Hero hero = Hero.start(CharacterClass.WARRIOR);
+        assertEquals(List.of(), hero.notes());
+        hero.takeNote("note.boss-1.flash");
+        hero.takeNote("note.boss-1.thunder");
+        assertEquals(List.of("note.boss-1.flash", "note.boss-1.thunder"), hero.notes());
+        assertTrue(hero.knows("note.boss-1.thunder"));
+        assertFalse(hero.knows("note.boss-1.twice"));
+        assertThrows(IllegalStateException.class, () -> hero.takeNote("note.boss-1.flash"));
+    }
+
+    @Test
     void manaPotionsRestoreOnlyWhatIsMissing() {
         Hero hero = Hero.start(CharacterClass.MAGE);
         Item potion = ItemType.SMALL_MANA_POTION.item();

@@ -58,6 +58,10 @@ final class InventoryScreen {
                         wording.equipment(equipment), Collections.frequency(hero.stash(), equipment), wording.bonus(equipment)));
                 terminal.show(tagged(line, blocker(hero, equipment)));
             }
+            if (!hero.notes().isEmpty()) {
+                terminal.show(messages.get("section.notes"));
+                hero.notes().forEach(note -> terminal.show(messages.get("inventory.note", messages.get(note))));
+            }
             terminal.show(option(BACK, messages.get("menu.back")));
             int choice = read(BACK, items.size() + stored.size());
             if (choice == BACK) {

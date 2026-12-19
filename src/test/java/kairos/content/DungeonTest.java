@@ -5,6 +5,7 @@ import kairos.support.TestDice;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +23,12 @@ class DungeonTest {
     @Test
     void theFirstDungeonIsRecommendedFromLevelFour() {
         assertEquals(4, Dungeon.DUNGEON_1.recommendedLevel());
+    }
+
+    @Test
+    void theNotesAboutTheFirstBossGoFromTheVaguestToTheClearest() {
+        assertEquals(List.of("note.boss-1.thunder", "note.boss-1.twice", "note.boss-1.flash", "note.boss-1.stones"),
+                Dungeon.DUNGEON_1.notes());
     }
 
     @Test

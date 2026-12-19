@@ -31,6 +31,12 @@ public sealed interface GameEvent {
     record EquipmentFound(Equipment equipment) implements GameEvent {
     }
 
+    record NoteTaken(String note) implements GameEvent {
+    }
+
+    record NothingNew() implements GameEvent {
+    }
+
     record HealthLost(int amount) implements GameEvent {
     }
 

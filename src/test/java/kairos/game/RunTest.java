@@ -6,6 +6,7 @@ import kairos.combat.Ending;
 import kairos.combat.Tactic;
 import kairos.content.Armor;
 import kairos.content.CharacterClass;
+import kairos.content.Dungeon;
 import kairos.content.ItemType;
 import kairos.content.Material;
 import kairos.content.Tier;
@@ -28,6 +29,8 @@ import kairos.game.GameEvent.ItemUsed;
 import kairos.game.GameEvent.LevelReached;
 import kairos.game.GameEvent.MaterialsSold;
 import kairos.game.GameEvent.NightSpent;
+import kairos.game.GameEvent.NoteTaken;
+import kairos.game.GameEvent.NothingNew;
 import kairos.game.GameEvent.Recovered;
 import kairos.game.GameEvent.Sold;
 import kairos.support.TestDice;
@@ -77,7 +80,7 @@ class RunTest {
                 outcome(Activity.HELP_VILLAGERS, 0));
         assertEquals(List.of(drawn(Activity.HELP_VILLAGERS, 1), new ItemFound(ItemType.ANTIDOTE.item()), new ExperienceGained(3)),
                 outcome(Activity.HELP_VILLAGERS, 65));
-        assertEquals(List.of(drawn(Activity.HELP_VILLAGERS, 2), new ExperienceGained(3)),
+        assertEquals(List.of(drawn(Activity.HELP_VILLAGERS, 2), new NoteTaken("note.boss-1.thunder"), new ExperienceGained(3)),
                 outcome(Activity.HELP_VILLAGERS, 85));
         assertEquals(List.of(drawn(Activity.HELP_VILLAGERS, 3), new GoldGained(40), new ExperienceGained(3)),
                 outcome(Activity.HELP_VILLAGERS, 95));
@@ -225,8 +228,24 @@ class RunTest {
     @Test
     void deliveriesInvestigationsAndAmbushesNeedNoFight() {
         assertEquals(List.of(drawn(Activity.GUILD_MISSION, 1), new GoldGained(30), new ExperienceGained(10)), outcome(Activity.GUILD_MISSION, 60));
-        assertEquals(List.of(drawn(Activity.GUILD_MISSION, 2), new GoldGained(20)), outcome(Activity.GUILD_MISSION, 80));
+        assertEquals(List.of(drawn(Activity.GUILD_MISSION, 2), new NoteTaken("note.boss-1.thunder"), new GoldGained(20)),
+                outcome(Activity.GUILD_MISSION, 80));
         assertEquals(List.of(drawn(Activity.GUILD_MISSION, 3), new HealthLost(10)), outcome(Activity.GUILD_MISSION, 90));
+    }
+
+    @Test
+    void eachClueAddsTheNextNoteUntilThereIsNothingNew() {
+        Run run = run(TestDice.rolling(85));
+        for (int clue = 0; clue < 5; clue++) {
+            if (run.actionsLeft() == 0) {
+                run.spendNight(Lodging.CAMP, GameLog.silent());
+            }
+            run.perform(Activity.HELP_VILLAGERS, events::add);
+        }
+        assertEquals(List.of(new NoteTaken("note.boss-1.thunder"), new NoteTaken("note.boss-1.twice"),
+                new NoteTaken("note.boss-1.flash"), new NoteTaken("note.boss-1.stones"), new NothingNew()),
+                events.stream().filter(event -> event instanceof NoteTaken || event instanceof NothingNew).toList());
+        assertEquals(Dungeon.DUNGEON_1.notes(), run.hero().notes());
     }
 
     @Test

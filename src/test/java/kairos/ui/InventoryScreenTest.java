@@ -70,6 +70,17 @@ class InventoryScreenTest {
     }
 
     @Test
+    void notesAreThereToBeRead() {
+        Run run = run(CharacterClass.WARRIOR);
+        run.hero().takeNote("note.boss-1.thunder");
+        run.hero().takeNote("note.boss-1.twice");
+        open(run, "0\n");
+        assertTrue(text().contains(MESSAGES.get("section.notes") + "\n"
+                + MESSAGES.get("inventory.note", MESSAGES.get("note.boss-1.thunder")) + "\n"
+                + MESSAGES.get("inventory.note", MESSAGES.get("note.boss-1.twice")) + "\n0 - Voltar"));
+    }
+
+    @Test
     void anEmptyInventorySaysSo() {
         Run run = run(CharacterClass.WARRIOR);
         Hero hero = run.hero();
