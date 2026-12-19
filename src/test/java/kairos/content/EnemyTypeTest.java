@@ -67,7 +67,7 @@ class EnemyTypeTest {
         Skill charge = EnemyType.BOAR.profile().skills().getFirst();
         assertEquals(Resource.NONE, charge.resource());
         assertEquals(0, charge.cost());
-        assertEquals(16, charge.power());
+        assertEquals(22, charge.power());
     }
 
     @Test

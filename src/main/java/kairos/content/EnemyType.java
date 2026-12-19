@@ -46,15 +46,15 @@ import static kairos.content.WeaponFamily.DAGGER;
 import static kairos.content.WeaponFamily.SPEAR;
 
 public enum EnemyType {
-    WOLF(18, new Attributes(5, 1, 3, 7, 3), 10, PACK, affinities(WEAK, FIRE),
+    WOLF(18, new Attributes(5, 1, 3, 7, 3), 14, PACK, affinities(WEAK, FIRE),
             new Reward(12, 5, new Drop(LEATHER, 30))),
-    BOAR(32, new Attributes(7, 1, 6, 3, 2), 10, COMMON, affinities(WEAK, ICE),
+    BOAR(32, new Attributes(7, 1, 6, 3, 2), 14, COMMON, affinities(WEAK, ICE),
             new Reward(18, 8, new Drop(LEATHER, 40)),
-            damageSkill("skill.boar-1", PHYSICAL, 16)),
-    FUNGUS(22, new Attributes(4, 5, 4, 2, 4), 8, COMMON, affinities(WEAK, FIRE).immuneTo(POISON),
+            damageSkill("skill.boar-1", PHYSICAL, 22)),
+    FUNGUS(22, new Attributes(4, 5, 4, 2, 4), 11, COMMON, affinities(WEAK, FIRE).immuneTo(POISON),
             new Reward(14, 4, new Drop(HERB, 35)),
             effectSkill("skill.fungus-1", ONE, new Inflict(POISON, 40))),
-    BANDIT(30, new Attributes(7, 2, 4, 6, 6), 10, COMMON, affinities(WEAK, LIGHTNING),
+    BANDIT(30, new Attributes(7, 2, 4, 6, 6), 14, COMMON, affinities(WEAK, LIGHTNING),
             new Reward(20, 15, new Drop(new Weapon(DAGGER, AVERAGE), 5)).withTheft(15),
             effectSkill("skill.bandit-1", ONE, new Shift(AGILITY, -1))),
     GIANT_BAT(20, new Attributes(7, 2, 3, 10, 4), 10, PACK, affinities(WEAK, WIND),
@@ -74,7 +74,7 @@ public enum EnemyType {
             new Reward(24, 5),
             damageSkill("skill.specter-1", ICE, 16),
             effectSkill("skill.specter-2", ONE, new Inflict(SLEEP, 30))),
-    BOSS_1(120, new Attributes(12, 6, 10, 5, 5), 16, BOSS, affinities(WEAK, LIGHTNING).immuneTo(SLEEP),
+    BOSS_1(160, new Attributes(13, 6, 4, 5, 5), 24, BOSS, affinities(WEAK, LIGHTNING).immuneTo(SLEEP),
             new Reward(150, 80),
             effectSkill("skill.boss-1-1", ONE, new Shift(ATTACK, -1)),
             effectSkill("skill.boss-1-2", SELF, new Shift(DEFENSE, 1)));
