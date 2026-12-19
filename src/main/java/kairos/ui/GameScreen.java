@@ -63,12 +63,8 @@ public final class GameScreen {
             terminal.blankLine();
             terminal.show(style.bold(messages.get("game.choose-class")));
             for (int i = 0; i < classes.length; i++) {
-                String name = messages.get(classes[i].nameKey());
-                if (PLAYABLE.contains(classes[i])) {
-                    terminal.show(option(i + 1, messages.get("game.class-line", name, messages.get(classes[i].nameKey() + ".description"))));
-                } else {
-                    terminal.show(style.muted(option(i + 1, name) + " " + messages.get("tag.coming-soon")));
-                }
+                String line = option(i + 1, messages.get(classes[i].nameKey()));
+                terminal.show(PLAYABLE.contains(classes[i]) ? line : style.muted(line + " " + messages.get("tag.coming-soon")));
             }
             terminal.show(option(BACK, messages.get("menu.back")));
             int choice = read(BACK, classes.length);
@@ -149,7 +145,7 @@ public final class GameScreen {
             terminal.show(run.canPerform(activity) ? line : style.muted(line + " " + messages.get("tag.no-actions")));
         }
         for (int i = 0; i < services.size(); i++) {
-            terminal.show(option(firstService + i, messages.get("game.service-line", messages.get(services.get(i).nameKey()))));
+            terminal.show(option(firstService + i, messages.get(services.get(i).nameKey())));
         }
         for (int i = 0; i < dungeons.size(); i++) {
             Dungeon dungeon = dungeons.get(i);

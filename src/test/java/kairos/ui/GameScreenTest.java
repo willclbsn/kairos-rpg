@@ -59,7 +59,7 @@ class GameScreenTest {
     void advancedClassesAreComingSoonAndEveryPlaceIsOpen() {
         play("3\n1\n0\n1\n", TestDice.lucky());
         String text = text();
-        assertTrue(text.contains("3 - Assassino [em breve]"));
+        assertTrue(text.contains("Escolha a classe do personagem:\n1 - Guerreiro\n2 - Mago\n3 - Assassino [em breve]\n4 - Bruxo [em breve]\n0 - Voltar"));
         assertTrue(text.contains(MESSAGES.get("menu.unavailable")));
         assertTrue(text.contains("4 - Floresta\n"));
         assertTrue(text.contains("5 - Guilda\n"));
@@ -70,7 +70,7 @@ class GameScreenTest {
     void theDungeonOnlyOpensAtTheStartOfTheDay() {
         play("1\n2\n1\n6\n1\n0\n1\n", TestDice.lucky());
         String text = text();
-        assertTrue(text.contains("1 - Masmorra 1 (o dia inteiro, nível recomendado 4) [só no início do dia]"));
+        assertTrue(text.contains("1 - Masmorra 1 (nível recomendado 4) [só no início do dia]"));
         assertTrue(text.contains(MESSAGES.get("error.start-of-day") + "\n\nDia 1 de 15 | Guerreiro nível 1 (XP 5/50) | Vida 70/70 | Ouro 50 | Ações 2/3"));
     }
 
@@ -78,7 +78,7 @@ class GameScreenTest {
     void theDungeonTakesTheWholeDayEvenAfterAnEscape() {
         play("1\n6\n1\n4\n2\n0\n1\n", TestDice.lucky());
         String text = text();
-        assertTrue(text.contains("Masmorra\n1 - Masmorra 1 (o dia inteiro, nível recomendado 4)\n0 - Voltar"));
+        assertTrue(text.contains("Masmorra\n1 - Masmorra 1 (nível recomendado 4)\n0 - Voltar"));
         assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n\nEsqueleto aparece!"));
         assertTrue(text.contains("Você fugiu da luta.\n\nVocê sai da Masmorra 1.\n\nO dia 1 terminou. Onde você passa a noite?"));
         assertTrue(text.contains("=== Dia 2 de 15 ==="));
@@ -173,7 +173,7 @@ class GameScreenTest {
     void theVillageShopTradesWithoutSpendingActions() {
         play("1\n1\n2\n1\n1\n0\n2\n1\n0\n0\n0\n1\n", TestDice.lucky());
         String text = text();
-        assertTrue(text.contains("2 - Loja (não gasta ações)"));
+        assertTrue(text.contains("1 - Ajudar Moradores (1 ação)\n2 - Loja\n0 - Voltar"));
         assertTrue(text.contains("Loja | Ouro 50"));
         assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 5"));
         assertTrue(text.contains("22 - Espada Boa (+10 de ataque): 220 de ouro, resta 1 [nível 5]"));
@@ -278,7 +278,7 @@ class GameScreenTest {
             assertDoesNotThrow(() -> MESSAGES.get(material.nameKey(), 1), material.name());
         }
         for (CharacterClass characterClass : CharacterClass.values()) {
-            assertDoesNotThrow(() -> MESSAGES.get(characterClass.nameKey() + ".description"), characterClass.name());
+            assertDoesNotThrow(() -> MESSAGES.get(characterClass.nameKey()), characterClass.name());
         }
         for (Service service : Service.values()) {
             assertDoesNotThrow(() -> MESSAGES.get(service.nameKey()), service.name());
