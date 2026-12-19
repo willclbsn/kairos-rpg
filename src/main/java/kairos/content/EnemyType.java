@@ -74,7 +74,7 @@ public enum EnemyType {
             new Reward(24, 5),
             damageSkill("skill.specter-1", ICE, 16),
             effectSkill("skill.specter-2", ONE, new Inflict(SLEEP, 30))),
-    BOSS_1(120, new Attributes(12, 6, 10, 5, 5), 16, BOSS, affinities(WEAK, FIRE).immuneTo(SLEEP),
+    BOSS_1(120, new Attributes(12, 6, 10, 5, 5), 16, BOSS, affinities(WEAK, LIGHTNING).immuneTo(SLEEP),
             new Reward(150, 80),
             effectSkill("skill.boss-1-1", ONE, new Shift(ATTACK, -1)),
             effectSkill("skill.boss-1-2", SELF, new Shift(DEFENSE, 1)));

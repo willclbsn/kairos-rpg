@@ -1,6 +1,9 @@
 package kairos.content;
 
+import kairos.combat.Affinities;
+import kairos.combat.Affinity;
 import kairos.combat.Condition;
+import kairos.combat.DamageType;
 import kairos.combat.Profile;
 import kairos.combat.Reach;
 import kairos.combat.Resource;
@@ -86,6 +89,14 @@ class EnemyTypeTest {
         assertFalse(harden.damaging());
         assertTrue(skill(EnemyType.SPECTER, 1).magic());
         assertFalse(skill(EnemyType.BANDIT, 0).magic());
+    }
+
+    @Test
+    void theFirstBossIsWeakToLightningAndNotToFire() {
+        Affinities affinities = EnemyType.BOSS_1.profile().affinities();
+        assertEquals(Affinity.WEAK, affinities.against(DamageType.LIGHTNING));
+        assertEquals(Affinity.NEUTRAL, affinities.against(DamageType.FIRE));
+        assertEquals(Affinity.NEUTRAL, affinities.against(DamageType.PHYSICAL));
     }
 
     @Test
