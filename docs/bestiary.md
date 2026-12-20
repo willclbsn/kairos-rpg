@@ -73,7 +73,7 @@ Quick and sly: it lowers your agility and, if you run away, it takes 15 gold.
 
 ## Dungeon 1
 
-Recommended level: 4. The dungeon takes the whole day and only opens at its start. There are three encounters and, after them, the boss. After each encounter won, there is a 30% chance of a chest: half the time it holds 20 to 40 gold; the other half, a Medium Health Potion, a Remedy or a Small Stone of a random element.
+Recommended level: 4. The dungeon takes the whole day and only opens at its start. There are three encounters and, after them, the boss. After each encounter won, there is a 30% chance of a chest: half the time it holds 20 to 40 gold; the other half, a Medium Health Potion, a Remedy or a Small Stone of a random element, which turns into gold if the bag already holds two of the same kind.
 
 Between encounters, you can use the inventory or leave, which ends the day, and running away from an encounter does the same. On day 15, the last one, the game takes you straight here, with no way out. The encounters are with the Skeleton (40%), the Goblin (35%) or the Specter (25%).
 

@@ -73,7 +73,7 @@ Bate fraco, mas envenena. O veneno tira 10% da vida máxima no fim de cada rodad
 
 ## Masmorra 1
 
-Nível recomendado: 4. A masmorra ocupa o dia inteiro e só abre no começo dele. São três encontros e, depois deles, o chefe. Depois de cada encontro vencido, há 30% de chance de um baú: em metade das vezes, 20 a 40 de ouro; na outra metade, uma Poção de Vida Média, um Remédio ou uma Pedra Pequena de elemento sorteado.
+Nível recomendado: 4. A masmorra ocupa o dia inteiro e só abre no começo dele. São três encontros e, depois deles, o chefe. Depois de cada encontro vencido, há 30% de chance de um baú: em metade das vezes, 20 a 40 de ouro; na outra metade, uma Poção de Vida Média, um Remédio ou uma Pedra Pequena de elemento sorteado, que vira ouro se a bolsa já tiver duas iguais.
 
 Entre um encontro e outro, dá para usar o inventário ou sair, o que encerra o dia, e fugir de um encontro tem o mesmo efeito. No dia 15, o último, o jogo leva você direto para cá, sem a opção de sair. Os encontros são com o Esqueleto (40%), o Goblin (35%) ou o Espectro (25%).
 
