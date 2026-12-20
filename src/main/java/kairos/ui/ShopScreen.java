@@ -1,5 +1,6 @@
 package kairos.ui;
 
+import kairos.content.ItemType;
 import kairos.game.GameLog;
 import kairos.game.Run;
 import kairos.game.Shop;
@@ -117,6 +118,9 @@ final class ShopScreen {
         if (shop.locked(ware, run.hero().level())) {
             return Optional.of(Refusal.LOCKED);
         }
+        if (!run.fits(ware)) {
+            return Optional.of(Refusal.BAG_FULL);
+        }
         if (!run.hero().canPay(ware.price())) {
             return Optional.of(Refusal.NO_GOLD);
         }
@@ -124,7 +128,7 @@ final class ShopScreen {
     }
 
     private String text(String key) {
-        return messages.get(key, Shop.GOOD_TIER_LEVEL);
+        return messages.get(key, Shop.GOOD_TIER_LEVEL, ItemType.STONE_LIMIT);
     }
 
     private boolean confirm(String question) {
@@ -145,6 +149,7 @@ final class ShopScreen {
     private enum Refusal {
         SOLD_OUT("tag.sold-out", "error.sold-out"),
         LOCKED("tag.level", "error.level"),
+        BAG_FULL("tag.bag-full", "error.bag-full"),
         NO_GOLD("tag.no-gold", "error.no-gold");
 
         private final String tag;

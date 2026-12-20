@@ -47,13 +47,25 @@ class ShopScreenTest {
     }
 
     @Test
+    void aThirdStoneOfTheSameKindDoesNotFitInTheBag() {
+        Run run = run(CharacterClass.WARRIOR);
+        run.hero().bag().add(ItemType.SMALL_LIGHTNING_STONE.item(), 2);
+        open(run, "1\n14\n0\n0\n");
+        String text = text();
+        assertTrue(text.contains("14 - Pedra Pequena de Raio (30 de dano de raio): 25 de ouro, restam 2 [bolsa cheia]\n"));
+        assertTrue(text.contains("15 - Pedra Pequena de Vento (30 de dano de vento): 25 de ouro, restam 2\n"));
+        assertTrue(text.contains("Cabem no máximo 2 de cada pedra na bolsa."));
+        assertEquals(List.of(), events);
+    }
+
+    @Test
     void goodGearAsksForLevelFive() {
         Run run = run(CharacterClass.MAGE);
         run.hero().earn(500);
-        open(run, "1\n22\n0\n0\n");
+        open(run, "1\n18\n0\n0\n");
         String text = text();
-        assertTrue(text.contains("20 - Cajado Ruim (+1 de magia, +1 de ataque): 30 de ouro, resta 1"));
-        assertTrue(text.contains("22 - Cajado Bom (+6 de magia, +1 de ataque): 220 de ouro, resta 1 [nível 5]"));
+        assertTrue(text.contains("16 - Cajado Ruim (+1 de magia, +1 de ataque): 30 de ouro, resta 1"));
+        assertTrue(text.contains("18 - Cajado Bom (+6 de magia, +1 de ataque): 220 de ouro, resta 1 [nível 5]"));
         assertTrue(text.contains(MESSAGES.get("error.level", 5)));
         assertEquals(List.of(), events);
     }

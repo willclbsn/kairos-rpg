@@ -1,5 +1,6 @@
 package kairos.content;
 
+import kairos.combat.Bag;
 import kairos.combat.Condition;
 import kairos.combat.Item;
 import kairos.combat.ItemEffect;
@@ -45,13 +46,25 @@ class ItemTypeTest {
     }
 
     @Test
+    void onlyTwoOfEachStoneFitInTheBag() {
+        Bag bag = Bag.empty().add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
+        assertTrue(ItemType.SMALL_LIGHTNING_STONE.fitsIn(bag));
+        bag.add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
+        assertFalse(ItemType.SMALL_LIGHTNING_STONE.fitsIn(bag));
+        assertTrue(ItemType.SMALL_FIRE_STONE.fitsIn(bag));
+        bag.add(ItemType.SMALL_HEALTH_POTION.item(), 20);
+        assertTrue(ItemType.SMALL_HEALTH_POTION.fitsIn(bag));
+    }
+
+    @Test
     void pricesAndDailyStockFollowTheShopTable() {
         assertEquals(15, ItemType.SMALL_HEALTH_POTION.price());
         assertEquals(5, ItemType.SMALL_HEALTH_POTION.dailyStock());
         assertEquals(160, ItemType.LARGE_MANA_POTION.price());
         assertEquals(1, ItemType.LARGE_MANA_POTION.dailyStock());
         assertEquals(25, ItemType.REMEDY.price());
-        assertEquals(100, ItemType.LARGE_WIND_STONE.price());
+        assertEquals(25, ItemType.SMALL_WIND_STONE.price());
+        assertEquals(2, ItemType.SMALL_WIND_STONE.dailyStock());
         for (ItemType type : ItemType.values()) {
             assertTrue(type.price() > 0, type.name());
             assertTrue(type.dailyStock() > 0, type.name());

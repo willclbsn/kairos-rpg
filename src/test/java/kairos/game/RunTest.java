@@ -29,6 +29,7 @@ import kairos.game.GameEvent.ItemUsed;
 import kairos.game.GameEvent.LevelReached;
 import kairos.game.GameEvent.MaterialsSold;
 import kairos.game.GameEvent.NightSpent;
+import kairos.game.GameEvent.NoRoomForItem;
 import kairos.game.GameEvent.NoteTaken;
 import kairos.game.GameEvent.NothingNew;
 import kairos.game.GameEvent.Recovered;
@@ -84,6 +85,31 @@ class RunTest {
                 outcome(Activity.HELP_VILLAGERS, 85));
         assertEquals(List.of(drawn(Activity.HELP_VILLAGERS, 3), new GoldGained(40), new ExperienceGained(3)),
                 outcome(Activity.HELP_VILLAGERS, 95));
+    }
+
+    @Test
+    void theShopSellsAStoneOnlyWhileItFitsInTheBag() {
+        Run run = run(TestDice.lucky());
+        Ware lightning = new Ware.Consumable(ItemType.SMALL_LIGHTNING_STONE);
+        run.hero().bag().add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
+        run.buy(lightning, events::add);
+        assertFalse(run.fits(lightning));
+        assertFalse(run.canBuy(lightning));
+        assertThrows(IllegalStateException.class, () -> run.buy(lightning, events::add));
+        assertTrue(run.canBuy(new Ware.Consumable(ItemType.SMALL_FIRE_STONE)));
+        assertTrue(run.fits(new Ware.Gear(new Armor(Tier.AVERAGE))));
+    }
+
+    @Test
+    void aFoundStoneThatDoesNotFitInTheBagTurnsIntoItsSalePrice() {
+        Run run = run(TestDice.lucky());
+        EventTable chest = new EventTable(new Event(1, "event.dungeon-chest", new Effect.Find(ItemType.SMALL_LIGHTNING_STONE)));
+        for (int found = 0; found < 3; found++) {
+            run.drawEvent(chest, Location.DUNGEON, events::add);
+        }
+        assertEquals(2, run.hero().bag().count(ItemType.SMALL_LIGHTNING_STONE.item()));
+        assertEquals(62, run.hero().gold());
+        assertEquals(new NoRoomForItem(ItemType.SMALL_LIGHTNING_STONE.item(), 12), events.getLast());
     }
 
     @Test

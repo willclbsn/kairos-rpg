@@ -235,6 +235,7 @@ public final class GameScreen {
             case GameEvent.LevelReached reached -> terminal.show(style.bold(messages.get("game.level-up", reached.level())));
             case GameEvent.GoldGained gained -> terminal.show(messages.get("game.gold", gained.amount()));
             case GameEvent.ItemFound found -> terminal.show(messages.get("game.item", messages.get(found.item().nameKey())));
+            case GameEvent.NoRoomForItem noRoom -> terminal.show(messages.get("game.no-room", messages.get(noRoom.item().nameKey()), noRoom.gold()));
             case GameEvent.MaterialsSold sold -> terminal.show(messages.get("game.materials",
                     messages.get(sold.material().nameKey(), sold.count()), sold.gold()));
             case GameEvent.EquipmentFound found -> terminal.show(messages.get("game.equipment", wording.equipment(found.equipment())));

@@ -110,7 +110,11 @@ public final class Run {
     }
 
     public boolean canBuy(Ware ware) {
-        return !over() && shop.left(ware) > 0 && !shop.locked(ware, hero.level()) && hero.canPay(ware.price());
+        return !over() && shop.left(ware) > 0 && !shop.locked(ware, hero.level()) && fits(ware) && hero.canPay(ware.price());
+    }
+
+    public boolean fits(Ware ware) {
+        return !(ware instanceof Ware.Consumable consumable) || consumable.type().fitsIn(hero.bag());
     }
 
     public void buy(Ware ware, GameLog log) {
@@ -228,9 +232,15 @@ public final class Run {
             case Effect.Experience experience -> gainExperience(dice.between(experience.min(), experience.max()), log);
             case Effect.Coins coins -> earn(dice.between(coins.min(), coins.max()), log);
             case Effect.Find find -> {
-                Item item = dice.pick(find.items()).item();
-                hero.bag().add(item, 1);
-                log.record(new GameEvent.ItemFound(item));
+                ItemType type = dice.pick(find.items());
+                if (type.fitsIn(hero.bag())) {
+                    hero.bag().add(type.item(), 1);
+                    log.record(new GameEvent.ItemFound(type.item()));
+                } else {
+                    int gold = new Ware.Consumable(type).salePrice();
+                    hero.earn(gold);
+                    log.record(new GameEvent.NoRoomForItem(type.item(), gold));
+                }
             }
             case Effect.Recover recover -> recover(recover.percent(), log);
             case Effect.Collect collect -> sellMaterials(collect.material(), dice.between(collect.min(), collect.max()), log);

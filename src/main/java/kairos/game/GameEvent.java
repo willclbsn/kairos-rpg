@@ -25,6 +25,9 @@ public sealed interface GameEvent {
     record ItemFound(Item item) implements GameEvent {
     }
 
+    record NoRoomForItem(Item item, int gold) implements GameEvent {
+    }
+
     record MaterialsSold(Material material, int count, int gold) implements GameEvent {
     }
 

@@ -176,8 +176,8 @@ class GameScreenTest {
         assertTrue(text.contains("1 - Ajudar Moradores (1 ação)\n2 - Loja\n0 - Voltar"));
         assertTrue(text.contains("Loja | Ouro 50"));
         assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 5"));
-        assertTrue(text.contains("22 - Espada Boa (+10 de ataque): 220 de ouro, resta 1 [nível 5]"));
-        assertTrue(text.contains("24 - Armadura Média (+5 de defesa): 80 de ouro, resta 1 [sem ouro]"));
+        assertTrue(text.contains("18 - Espada Boa (+10 de ataque): 220 de ouro, resta 1 [nível 5]"));
+        assertTrue(text.contains("20 - Armadura Média (+5 de defesa): 80 de ouro, resta 1 [sem ouro]"));
         assertTrue(text.contains("Você compra Poção de Vida Pequena por 15 de ouro."));
         assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 4"));
         assertTrue(text.contains("1 - Poção de Vida Pequena x3: 7 de ouro"));
@@ -187,7 +187,7 @@ class GameScreenTest {
 
     @Test
     void boughtGearCanBeEquippedRightAway() {
-        play("1\n1\n1\n1\n2\n1\n21\n1\n0\n0\n7\n0\n0\n1\n", TestDice.rolling(95));
+        play("1\n1\n1\n1\n2\n1\n17\n1\n0\n0\n7\n0\n0\n1\n", TestDice.rolling(95));
         String text = text();
         assertTrue(text.contains("Você compra Espada Média por 90 de ouro."));
         assertTrue(text.contains("Equipar Espada Média agora?"));
