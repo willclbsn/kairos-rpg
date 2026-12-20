@@ -2,6 +2,8 @@
 
 [English](README.md) | **Português**
 
+[![CI](https://github.com/willclbsn/kairos-rpg/actions/workflows/ci.yml/badge.svg)](https://github.com/willclbsn/kairos-rpg/actions/workflows/ci.yml)
+
 Um RPG de turnos jogado no terminal, feito com Java puro.
 
 Ele nasceu como um exercício do meu curso de programação, escrito em Portugol: três ações por dia, cinco atividades e pontos de experiência sorteados. O Kairos RPG expande essa ideia para um jogo de verdade, com dias contados dentro do jogo, eventos, inimigos, ouro, itens e um chefão final esperando no último dia.
@@ -14,7 +16,9 @@ Em desenvolvimento, desde dezembro de 2026. A primeira etapa está pronta e dá 
 
 ## Como rodar
 
-Requer o JDK 21 ou mais recente. Não é preciso instalar o Maven: o projeto vem com o Maven Wrapper, que baixa a versão certa na primeira vez que roda. Na raiz do projeto:
+Para só jogar, baixe o `kairos-rpg.jar` da [versão mais recente](https://github.com/willclbsn/kairos-rpg/releases/latest) e, num terminal aberto na pasta onde você o salvou, rode `java -jar kairos-rpg.jar`. É preciso ter o Java 21 ou mais recente, e o JRE basta.
+
+Para compilar você mesmo, é preciso ter o JDK 21 ou mais recente. Não é preciso instalar o Maven: o projeto vem com o Maven Wrapper, que baixa a versão certa na primeira vez que roda. Na raiz do projeto:
 
 ```bash
 ./mvnw package
@@ -31,7 +35,7 @@ Toda vez que abre, o jogo pede para escolher entre português e inglês. O idiom
 ./mvnw test
 ```
 
-Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja, o inventário e a masmorra), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra), os textos nos dois idiomas e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar.
+Os testes usam o JUnit e cobrem as regras do combate (turnos, dano, acerto, habilidades, itens, fuga, buffs, debuffs, condições e o comportamento dos inimigos), as regras da partida (dias, atividades e seus eventos, experiência, níveis, noites, a loja, o inventário e a masmorra), o conteúdo do jogo (classes, equipamentos, itens, inimigos e a masmorra), os textos nos dois idiomas e as telas. Nos testes, as rolagens de dados são fixas ou vêm de uma semente, então todo resultado se repete. O `package` também roda os testes e para se algum falhar. No GitHub, um workflow roda os testes a cada push na `main` e em cada pull request, e outro gera o jar e prepara uma release quando uma tag de versão é enviada.
 
 ## Simulação de combate
 

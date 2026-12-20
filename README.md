@@ -2,6 +2,8 @@
 
 **English** | [Português](README.pt-BR.md)
 
+[![CI](https://github.com/willclbsn/kairos-rpg/actions/workflows/ci.yml/badge.svg)](https://github.com/willclbsn/kairos-rpg/actions/workflows/ci.yml)
+
 A turn-based RPG played in the terminal, built with Core Java.
 
 It started as an exercise from my programming course, written in Portugol: three actions a day, five activities and experience points rolled at random. Kairos RPG expands that idea into a real game, with in-game days, events, enemies, gold, items and a final boss waiting on the last day.
@@ -14,7 +16,9 @@ Early development, started in December 2026. The first stage is done and can be 
 
 ## How to run
 
-Requires JDK 21 or newer. Maven doesn't need to be installed: the project comes with the Maven Wrapper, which downloads the right version the first time it runs. From the project root:
+To just play, download `kairos-rpg.jar` from the [latest release](https://github.com/willclbsn/kairos-rpg/releases/latest) and, in a terminal opened in the folder where you saved it, run `java -jar kairos-rpg.jar`. It needs Java 21 or newer, and the JRE is enough.
+
+To build it yourself, you need JDK 21 or newer. Maven doesn't need to be installed: the project comes with the Maven Wrapper, which downloads the right version the first time it runs. From the project root:
 
 ```bash
 ./mvnw package
@@ -31,7 +35,7 @@ Every time it starts, the game asks you to choose between Portuguese and English
 ./mvnw test
 ```
 
-The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels, nights, the shop, the inventory and the dungeon), the game content (classes, equipment, items, enemies and the dungeon), the texts in both languages and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails.
+The tests use JUnit and cover the combat rules (turns, damage, hit chance, skills, items, escaping, buffs and debuffs, conditions and enemy behavior), the game rules (days, activities and their events, experience, levels, nights, the shop, the inventory and the dungeon), the game content (classes, equipment, items, enemies and the dungeon), the texts in both languages and the screens. In the tests, dice rolls are fixed or seeded, so every result is repeatable. `package` runs them too and stops if any fails. On GitHub, one workflow runs them on every push to `main` and on every pull request, and another builds the jar and drafts a release when a version tag is pushed.
 
 ## Combat simulation
 
