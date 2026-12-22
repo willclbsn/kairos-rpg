@@ -6,7 +6,7 @@ In the first stage, you choose between two classes. The Warrior takes a beating 
 
 ## The basics
 
-Both start with the Poor weapon of their kind, the Poor Armor, 50 gold and two Small Health Potions.
+The Warrior starts with the Bronze Sword and the Mage with the Apprentice Staff. Both also have the Leather Jerkin, 50 gold and two Small Health Potions.
 
 | Attribute | What it does |
 |---|---|
@@ -49,11 +49,11 @@ Values with the class growth, which gives +1 STR and +2 VIT per level. MAG 2, AG
 
 | Level | Skill | Effect | Cost |
 |---|---|---|---|
-| 1 | Skill 1 | Sword strike, power 25. | 40 TP |
-| 1 | Skill 2 | Halves the damage taken until the next turn. | 30 TP |
-| 3 | Skill 3 | Raises your own attack by two levels. | 30 TP |
-| 5 | Skill 4 | Until the next turn, strikes back at every physical hit taken with a power 20 blow, which gives no TP. | 40 TP |
-| 8 | Skill 5 | Strike on every enemy, power 12. | 60 TP |
+| 1 | Heavy Strike | Sword strike, power 25. | 40 TP |
+| 1 | Defensive Stance | Halves the damage taken until the next turn. | 30 TP |
+| 3 | War Cry | Raises your own attack by two levels. | 30 TP |
+| 5 | Retaliation | Until the next turn, strikes back at every physical hit taken with a power 20 blow, which gives no TP. | 40 TP |
+| 8 | Whirlwind | Strike on every enemy, power 12. | 60 TP |
 
 <br>
 <picture>
@@ -84,23 +84,23 @@ Values with the class growth, which gives +2 MAG and +1 VIT per level. STR 2, AG
 
 | Level | Skill | Effect | Cost |
 |---|---|---|---|
-| 1 | Skill 1 | Fire on one target, power 14. | 4 mana |
-| 1 | Skill 2 | Ice on one target, power 14. | 4 mana |
-| 2 | Skill 3 | Lightning on one target, power 14. | 4 mana |
-| 2 | Skill 4 | Wind on one target, power 14. | 4 mana |
-| 3 | Skill 5 | Multiplies the damage of the next damage spell by 2.5. Doesn't stack. | 6 mana |
-| 4 | Skill 6 | Fire on every enemy, power 10. | 10 mana |
-| 4 | Skill 7 | Ice on every enemy, power 10. | 10 mana |
-| 5 | Skill 8 | Raises your own defense by two levels. | 8 mana |
-| 7 | Skill 9 | Lightning on every enemy, power 10. | 10 mana |
-| 7 | Skill 10 | Wind on every enemy, power 10. | 10 mana |
+| 1 | Flame | Fire on one target, power 14. | 4 mana |
+| 1 | Frost | Ice on one target, power 14. | 4 mana |
+| 2 | Spark | Lightning on one target, power 14. | 4 mana |
+| 2 | Gust | Wind on one target, power 14. | 4 mana |
+| 3 | Focus | Multiplies the damage of the next damage spell by 2.5. Doesn't stack. | 6 mana |
+| 4 | Wildfire | Fire on every enemy, power 10. | 10 mana |
+| 4 | Blizzard | Ice on every enemy, power 10. | 10 mana |
+| 5 | Barrier | Raises your own defense by two levels. | 8 mana |
+| 7 | Thunderstorm | Lightning on every enemy, power 10. | 10 mana |
+| 7 | Gale | Wind on every enemy, power 10. | 10 mana |
 
 ## Equipment
 
-| Tier | Sword (Warrior) | Staff (Mage) | Armor | Weapon price | Armor price |
-|---|---|---|---|---|---|
-| Poor | +3 attack | +1 magic | +2 defense | 30 | 20 |
-| Average | +6 attack | +3 magic | +5 defense | 90 | 80 |
-| Good | +10 attack | +6 magic | +9 defense | 220 | 200 |
+| Warrior | Mage | Armor | Weapon price | Armor price |
+|---|---|---|---|---|
+| Bronze Sword (+3 attack) | Apprentice Staff (+1 magic) | Leather Jerkin (+2 defense) | 30 | 20 |
+| Iron Sword (+6 attack) | Adept Staff (+3 magic) | Chain Mail (+5 defense) | 90 | 80 |
+| Steel Sword (+10 attack) | Master Staff (+6 magic) | Steel Cuirass (+9 defense) | 220 | 200 |
 
-The village shop sells all three tiers, but Good only from level 5. Every staff also adds 1 to physical attack. In the first stage, each class only equips its own kind of weapon, and the weapons enemies leave behind are for selling, at half price.
+The village shop sells all of it, but the Steel Sword, the Master Staff and the Steel Cuirass only from level 5. Every staff also adds 1 to physical attack. In the first stage, each class only equips its own kind of weapon, and the weapons enemies leave behind are for selling, at half price.

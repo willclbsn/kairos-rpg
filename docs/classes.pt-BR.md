@@ -6,7 +6,7 @@ Na primeira etapa, a escolha é entre duas classes. O Guerreiro aguenta pancada 
 
 ## O básico
 
-Os dois começam com a arma Ruim do seu tipo, a Armadura Ruim, 50 de ouro e duas Poções de Vida Pequenas.
+O Guerreiro começa com a Espada de Bronze, e o Mago, com o Cajado de Aprendiz. Os dois têm ainda o Gibão de Couro, 50 de ouro e duas Poções de Vida Pequenas.
 
 | Atributo | Para que serve |
 |---|---|
@@ -49,11 +49,11 @@ Valores com o modelo da classe, que dá +1 de FOR e +2 de VIT por nível. MAG 2,
 
 | Nível | Habilidade | Efeito | Custo |
 |---|---|---|---|
-| 1 | Habilidade 1 | Golpe com a espada, poder 25. | 40 TP |
-| 1 | Habilidade 2 | Reduz pela metade o dano recebido até o próximo turno. | 30 TP |
-| 3 | Habilidade 3 | Aumenta o próprio ataque em dois níveis. | 30 TP |
-| 5 | Habilidade 4 | Até o próximo turno, revida cada golpe físico recebido com um golpe de poder 20, que não gera TP. | 40 TP |
-| 8 | Habilidade 5 | Golpe em todos os inimigos, poder 12. | 60 TP |
+| 1 | Golpe Pesado | Golpe com a espada, poder 25. | 40 TP |
+| 1 | Postura Defensiva | Reduz pela metade o dano recebido até o próximo turno. | 30 TP |
+| 3 | Grito de Guerra | Aumenta o próprio ataque em dois níveis. | 30 TP |
+| 5 | Revide | Até o próximo turno, revida cada golpe físico recebido com um golpe de poder 20, que não gera TP. | 40 TP |
+| 8 | Golpe Giratório | Golpe em todos os inimigos, poder 12. | 60 TP |
 
 <br>
 <picture>
@@ -84,23 +84,23 @@ Valores com o modelo da classe, que dá +2 de MAG e +1 de VIT por nível. FOR 2,
 
 | Nível | Habilidade | Efeito | Custo |
 |---|---|---|---|
-| 1 | Habilidade 1 | Fogo em um alvo, poder 14. | 4 mana |
-| 1 | Habilidade 2 | Gelo em um alvo, poder 14. | 4 mana |
-| 2 | Habilidade 3 | Raio em um alvo, poder 14. | 4 mana |
-| 2 | Habilidade 4 | Vento em um alvo, poder 14. | 4 mana |
-| 3 | Habilidade 5 | Multiplica por 2,5 o dano da próxima magia de dano. Não acumula. | 6 mana |
-| 4 | Habilidade 6 | Fogo em todos os inimigos, poder 10. | 10 mana |
-| 4 | Habilidade 7 | Gelo em todos os inimigos, poder 10. | 10 mana |
-| 5 | Habilidade 8 | Aumenta a própria defesa em dois níveis. | 8 mana |
-| 7 | Habilidade 9 | Raio em todos os inimigos, poder 10. | 10 mana |
-| 7 | Habilidade 10 | Vento em todos os inimigos, poder 10. | 10 mana |
+| 1 | Chama | Fogo em um alvo, poder 14. | 4 mana |
+| 1 | Geada | Gelo em um alvo, poder 14. | 4 mana |
+| 2 | Faísca | Raio em um alvo, poder 14. | 4 mana |
+| 2 | Rajada | Vento em um alvo, poder 14. | 4 mana |
+| 3 | Concentração | Multiplica por 2,5 o dano da próxima magia de dano. Não acumula. | 6 mana |
+| 4 | Incêndio | Fogo em todos os inimigos, poder 10. | 10 mana |
+| 4 | Nevasca | Gelo em todos os inimigos, poder 10. | 10 mana |
+| 5 | Barreira | Aumenta a própria defesa em dois níveis. | 8 mana |
+| 7 | Tempestade | Raio em todos os inimigos, poder 10. | 10 mana |
+| 7 | Vendaval | Vento em todos os inimigos, poder 10. | 10 mana |
 
 ## Equipamento
 
-| Faixa | Espada (Guerreiro) | Cajado (Mago) | Armadura | Preço da arma | Preço da armadura |
-|---|---|---|---|---|---|
-| Ruim | +3 de ataque | +1 de magia | +2 de defesa | 30 | 20 |
-| Média | +6 de ataque | +3 de magia | +5 de defesa | 90 | 80 |
-| Boa | +10 de ataque | +6 de magia | +9 de defesa | 220 | 200 |
+| Guerreiro | Mago | Armadura | Preço da arma | Preço da armadura |
+|---|---|---|---|---|
+| Espada de Bronze (+3 de ataque) | Cajado de Aprendiz (+1 de magia) | Gibão de Couro (+2 de defesa) | 30 | 20 |
+| Espada de Ferro (+6 de ataque) | Cajado de Adepto (+3 de magia) | Cota de Malha (+5 de defesa) | 90 | 80 |
+| Espada de Aço (+10 de ataque) | Cajado de Mestre (+6 de magia) | Couraça de Aço (+9 de defesa) | 220 | 200 |
 
-A loja da vila vende as três faixas, mas a Boa só a partir do nível 5. Todo cajado também soma 1 ao ataque físico. Na primeira etapa, cada classe só equipa a arma do seu tipo, e as armas que os inimigos deixam servem para vender, pela metade do preço.
+A loja da vila vende tudo isso, mas a Espada de Aço, o Cajado de Mestre e a Couraça de Aço só a partir do nível 5. Todo cajado também soma 1 ao ataque físico. Na primeira etapa, cada classe só equipa a arma do seu tipo, e as armas que os inimigos deixam servem para vender, pela metade do preço.
