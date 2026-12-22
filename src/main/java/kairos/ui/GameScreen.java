@@ -255,8 +255,8 @@ public final class GameScreen {
                 terminal.show(messages.get("game.died", died.day(), died.level()));
             }
             case GameEvent.NightSpent spent -> terminal.show(messages.get(spent.lodging().nameKey() + ".night"));
-            case GameEvent.Bought bought -> terminal.show(messages.get("shop.bought", wording.ware(bought.ware()), bought.gold()));
-            case GameEvent.Sold sold -> terminal.show(messages.get("shop.sold", wording.ware(sold.ware()), sold.gold()));
+            case GameEvent.Bought bought -> terminal.show(messages.get("shop.bought", wording.ware(bought.ware()), bought.gold(), bought.quantity()));
+            case GameEvent.Sold sold -> terminal.show(messages.get("shop.sold", wording.ware(sold.ware()), sold.gold(), sold.quantity()));
             case GameEvent.ItemUsed used -> terminal.show(messages.get("game.used", messages.get(used.item().nameKey())));
             case GameEvent.Equipped equipped -> terminal.show(messages.get("game.equipped", wording.equipment(equipped.equipment())));
         }

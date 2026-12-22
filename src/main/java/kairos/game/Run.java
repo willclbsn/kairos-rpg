@@ -110,24 +110,34 @@ public final class Run {
     }
 
     public boolean canBuy(Ware ware) {
-        return !over() && shop.left(ware) > 0 && !shop.locked(ware, hero.level()) && fits(ware) && hero.canPay(ware.price());
+        return buyable(ware) > 0;
+    }
+
+    public int buyable(Ware ware) {
+        if (over() || shop.locked(ware, hero.level())) {
+            return 0;
+        }
+        int units = Math.min(shop.left(ware), hero.gold() / ware.price());
+        return ware instanceof Ware.Consumable consumable ? Math.min(units, consumable.type().room(hero.bag())) : units;
     }
 
     public boolean fits(Ware ware) {
         return !(ware instanceof Ware.Consumable consumable) || consumable.type().fitsIn(hero.bag());
     }
 
-    public void buy(Ware ware, GameLog log) {
-        if (!canBuy(ware)) {
-            throw new IllegalStateException("Cannot buy " + ware + " now");
+    public void buy(Ware ware, int quantity, GameLog log) {
+        if (quantity < 1 || quantity > buyable(ware)) {
+            throw new IllegalStateException("Cannot buy " + quantity + " of " + ware + " now");
         }
-        shop.take(ware);
-        hero.pay(ware.price());
-        switch (ware) {
-            case Ware.Consumable consumable -> hero.bag().add(consumable.type().item(), 1);
-            case Ware.Gear gear -> hero.store(gear.equipment());
+        for (int unit = 0; unit < quantity; unit++) {
+            shop.take(ware);
+            switch (ware) {
+                case Ware.Consumable consumable -> hero.bag().add(consumable.type().item(), 1);
+                case Ware.Gear gear -> hero.store(gear.equipment());
+            }
         }
-        log.record(new GameEvent.Bought(ware, ware.price()));
+        hero.pay(ware.price() * quantity);
+        log.record(new GameEvent.Bought(ware, quantity, ware.price() * quantity));
     }
 
     public List<Ware> belongings() {
@@ -150,16 +160,18 @@ public final class Run {
         return !over() && ware.sellable() && owned(ware) > 0;
     }
 
-    public void sell(Ware ware, GameLog log) {
-        if (!canSell(ware)) {
-            throw new IllegalStateException("Cannot sell " + ware + " now");
+    public void sell(Ware ware, int quantity, GameLog log) {
+        if (!canSell(ware) || quantity < 1 || quantity > owned(ware)) {
+            throw new IllegalStateException("Cannot sell " + quantity + " of " + ware + " now");
         }
-        switch (ware) {
-            case Ware.Consumable consumable -> hero.bag().take(consumable.type().item());
-            case Ware.Gear gear -> hero.discard(gear.equipment());
+        for (int unit = 0; unit < quantity; unit++) {
+            switch (ware) {
+                case Ware.Consumable consumable -> hero.bag().take(consumable.type().item());
+                case Ware.Gear gear -> hero.discard(gear.equipment());
+            }
         }
-        hero.earn(ware.salePrice());
-        log.record(new GameEvent.Sold(ware, ware.salePrice()));
+        hero.earn(ware.salePrice() * quantity);
+        log.record(new GameEvent.Sold(ware, quantity, ware.salePrice() * quantity));
     }
 
     public void use(Item item, GameLog log) {

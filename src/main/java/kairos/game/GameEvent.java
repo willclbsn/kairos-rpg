@@ -61,10 +61,10 @@ public sealed interface GameEvent {
     record NightSpent(Lodging lodging) implements GameEvent {
     }
 
-    record Bought(Ware ware, int gold) implements GameEvent {
+    record Bought(Ware ware, int quantity, int gold) implements GameEvent {
     }
 
-    record Sold(Ware ware, int gold) implements GameEvent {
+    record Sold(Ware ware, int quantity, int gold) implements GameEvent {
     }
 
     record ItemUsed(Item item) implements GameEvent {

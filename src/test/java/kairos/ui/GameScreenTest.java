@@ -171,18 +171,20 @@ class GameScreenTest {
 
     @Test
     void theVillageShopTradesWithoutSpendingActions() {
-        play("1\n1\n2\n1\n1\n0\n2\n1\n0\n0\n0\n1\n", TestDice.lucky());
+        play("1\n1\n2\n1\n1\n2\n0\n2\n1\n1\n0\n0\n0\n1\n", TestDice.lucky());
         String text = text();
         assertTrue(text.contains("1 - Ajudar Moradores (1 ação)\n2 - Loja\n0 - Voltar"));
         assertTrue(text.contains("Loja | Ouro 50"));
         assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 5"));
         assertTrue(text.contains("18 - Espada de Aço (+10 de ataque): 220 de ouro, resta 1 [nível 5]"));
         assertTrue(text.contains("20 - Cota de Malha (+5 de defesa): 80 de ouro, resta 1 [sem ouro]"));
-        assertTrue(text.contains("Você compra Poção de Vida Pequena por 15 de ouro."));
-        assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 4"));
-        assertTrue(text.contains("1 - Poção de Vida Pequena x3: 7 de ouro"));
+        assertTrue(text.contains("Quantas unidades? De 1 a 3, ou 0 para voltar."));
+        assertTrue(text.contains("Você compra Poção de Vida Pequena x2 por 30 de ouro."));
+        assertTrue(text.contains("1 - Poção de Vida Pequena (recupera 30 de vida): 15 de ouro, restam 3"));
+        assertTrue(text.contains("1 - Poção de Vida Pequena x4: 7 de ouro"));
+        assertTrue(text.contains("Quantas unidades? De 1 a 4, ou 0 para voltar."));
         assertTrue(text.contains("Você vende Poção de Vida Pequena por 7 de ouro."));
-        assertTrue(text.contains("Guerreiro nível 1 (XP 0/50) | Vida 70/70 | Ouro 42 | Ações 3/3"));
+        assertTrue(text.contains("Guerreiro nível 1 (XP 0/50) | Vida 70/70 | Ouro 27 | Ações 3/3"));
     }
 
     @Test

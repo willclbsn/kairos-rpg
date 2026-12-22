@@ -92,10 +92,10 @@ class RunTest {
         Run run = run(TestDice.lucky());
         Ware lightning = new Ware.Consumable(ItemType.SMALL_LIGHTNING_STONE);
         run.hero().bag().add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
-        run.buy(lightning, events::add);
+        run.buy(lightning, 1, events::add);
         assertFalse(run.fits(lightning));
         assertFalse(run.canBuy(lightning));
-        assertThrows(IllegalStateException.class, () -> run.buy(lightning, events::add));
+        assertThrows(IllegalStateException.class, () -> run.buy(lightning, 1, events::add));
         assertTrue(run.canBuy(new Ware.Consumable(ItemType.SMALL_FIRE_STONE)));
         assertTrue(run.fits(new Ware.Gear(new Armor(Tier.AVERAGE))));
     }
@@ -287,8 +287,8 @@ class RunTest {
     void buyingSpendsGoldButNoActions() {
         Run run = run(TestDice.lucky());
         Ware potion = new Ware.Consumable(ItemType.SMALL_HEALTH_POTION);
-        run.buy(potion, events::add);
-        assertEquals(List.of(new Bought(potion, 15)), events);
+        run.buy(potion, 1, events::add);
+        assertEquals(List.of(new Bought(potion, 1, 15)), events);
         assertEquals(35, run.hero().gold());
         assertEquals(3, run.hero().bag().count(ItemType.SMALL_HEALTH_POTION.item()));
         assertEquals(4, run.shop().left(potion));
@@ -300,7 +300,7 @@ class RunTest {
         Run run = run(TestDice.lucky());
         run.hero().earn(30);
         Armor average = new Armor(Tier.AVERAGE);
-        run.buy(new Ware.Gear(average), events::add);
+        run.buy(new Ware.Gear(average), 1, events::add);
         assertEquals(List.of(average), run.hero().stash());
         assertEquals(new Armor(Tier.POOR), run.hero().armor());
         run.equip(average, events::add);
@@ -315,9 +315,9 @@ class RunTest {
         Ware large = new Ware.Consumable(ItemType.LARGE_HEALTH_POTION);
         assertFalse(run.canBuy(large));
         run.hero().earn(200);
-        run.buy(large, events::add);
+        run.buy(large, 1, events::add);
         assertFalse(run.canBuy(large));
-        assertThrows(IllegalStateException.class, () -> run.buy(large, events::add));
+        assertThrows(IllegalStateException.class, () -> run.buy(large, 1, events::add));
         run.spendNight(Lodging.CAMP, events::add);
         assertTrue(run.canBuy(large));
     }
@@ -342,9 +342,9 @@ class RunTest {
         Ware gear = new Ware.Gear(dagger);
         assertEquals(List.of(potion, gear), run.belongings());
         assertEquals(2, run.owned(potion));
-        run.sell(potion, events::add);
-        run.sell(gear, events::add);
-        assertEquals(List.of(new Sold(potion, 7), new Sold(gear, 45)), events);
+        run.sell(potion, 1, events::add);
+        run.sell(gear, 1, events::add);
+        assertEquals(List.of(new Sold(potion, 1, 7), new Sold(gear, 1, 45)), events);
         assertEquals(102, run.hero().gold());
         assertEquals(List.of(potion), run.belongings());
         assertEquals(1, run.owned(potion));
@@ -357,7 +357,37 @@ class RunTest {
         run.hero().store(mace);
         assertFalse(run.canSell(new Ware.Gear(mace)));
         assertFalse(run.canSell(new Ware.Consumable(ItemType.ANTIDOTE)));
-        assertThrows(IllegalStateException.class, () -> run.sell(new Ware.Gear(mace), events::add));
+        assertThrows(IllegalStateException.class, () -> run.sell(new Ware.Gear(mace), 1, events::add));
+    }
+
+    @Test
+    void theShopSellsAsManyUnitsAsTheStockTheGoldAndTheBagAllow() {
+        Run run = run(TestDice.lucky());
+        Ware potion = new Ware.Consumable(ItemType.SMALL_HEALTH_POTION);
+        Ware lightning = new Ware.Consumable(ItemType.SMALL_LIGHTNING_STONE);
+        assertEquals(3, run.buyable(potion));
+        assertEquals(2, run.buyable(lightning));
+        assertEquals(0, run.buyable(new Ware.Consumable(ItemType.LARGE_HEALTH_POTION)));
+        run.hero().bag().add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
+        assertEquals(1, run.buyable(lightning));
+        assertThrows(IllegalStateException.class, () -> run.buy(potion, 4, events::add));
+        assertThrows(IllegalStateException.class, () -> run.buy(potion, 0, events::add));
+        run.buy(potion, 3, events::add);
+        assertEquals(List.of(new Bought(potion, 3, 45)), events);
+        assertEquals(5, run.hero().gold());
+        assertEquals(5, run.hero().bag().count(ItemType.SMALL_HEALTH_POTION.item()));
+        assertEquals(2, run.shop().left(potion));
+    }
+
+    @Test
+    void severalUnitsCanBeSoldAtOnce() {
+        Run run = run(TestDice.lucky());
+        Ware potion = new Ware.Consumable(ItemType.SMALL_HEALTH_POTION);
+        assertThrows(IllegalStateException.class, () -> run.sell(potion, 3, events::add));
+        run.sell(potion, 2, events::add);
+        assertEquals(List.of(new Sold(potion, 2, 14)), events);
+        assertEquals(64, run.hero().gold());
+        assertEquals(List.of(), run.belongings());
     }
 
     @Test

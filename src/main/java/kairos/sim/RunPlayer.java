@@ -138,7 +138,7 @@ final class RunPlayer {
         Equipment current = equipment instanceof Weapon ? hero.weapon() : hero.armor();
         Ware ware = new Ware.Gear(equipment);
         if (current.tier().ordinal() < equipment.tier().ordinal() && run.canBuy(ware)) {
-            run.buy(ware, GameLog.silent());
+            run.buy(ware, 1, GameLog.silent());
             run.equip(equipment, GameLog.silent());
         }
     }
@@ -146,7 +146,7 @@ final class RunPlayer {
     private void stock(Run run, ItemType type, int wanted) {
         Ware ware = new Ware.Consumable(type);
         while (run.hero().bag().count(type.item()) < wanted && run.canBuy(ware)) {
-            run.buy(ware, GameLog.silent());
+            run.buy(ware, 1, GameLog.silent());
         }
     }
 

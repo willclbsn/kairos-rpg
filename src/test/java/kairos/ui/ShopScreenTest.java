@@ -79,8 +79,29 @@ class ShopScreenTest {
         String text = text();
         assertTrue(text.contains("Vender | Ouro 50"));
         assertTrue(text.contains("2 - Adaga de Ferro x1: 45 de ouro"));
-        assertEquals(List.of(new GameEvent.Sold(new Ware.Gear(dagger), 45)), events);
+        assertEquals(List.of(new GameEvent.Sold(new Ware.Gear(dagger), 1, 45)), events);
         assertEquals(95, run.hero().gold());
+    }
+
+    @Test
+    void buyingAsksHowManyWhenMoreThanOneUnitIsPossible() {
+        Run run = run(CharacterClass.WARRIOR);
+        open(run, "1\n1\n0\n1\n3\n0\n0\n");
+        String text = text();
+        assertTrue(text.contains("Quantas unidades? De 1 a 3, ou 0 para voltar."));
+        assertEquals(List.of(new GameEvent.Bought(new Ware.Consumable(ItemType.SMALL_HEALTH_POTION), 3, 45)), events);
+        assertEquals(5, run.hero().gold());
+    }
+
+    @Test
+    void sellingAsksHowManyWhenThereIsMoreThanOne() {
+        Run run = run(CharacterClass.WARRIOR);
+        open(run, "2\n1\n2\n0\n");
+        String text = text();
+        assertTrue(text.contains("1 - Poção de Vida Pequena x2: 7 de ouro"));
+        assertTrue(text.contains("Quantas unidades? De 1 a 2, ou 0 para voltar."));
+        assertEquals(List.of(new GameEvent.Sold(new Ware.Consumable(ItemType.SMALL_HEALTH_POTION), 2, 14)), events);
+        assertEquals(64, run.hero().gold());
     }
 
     @Test

@@ -73,7 +73,11 @@ final class ShopScreen {
                 terminal.show(text(refusal.get().error()));
                 continue;
             }
-            run.buy(ware, log);
+            int quantity = quantity(run.buyable(ware));
+            if (quantity == BACK) {
+                continue;
+            }
+            run.buy(ware, quantity, log);
             if (ware instanceof Ware.Gear gear && run.hero().canEquip(gear.equipment()) && confirm(messages.get("shop.equip-now", wording.equipment(gear.equipment())))) {
                 run.equip(gear.equipment(), log);
             }
@@ -106,8 +110,20 @@ final class ShopScreen {
                 terminal.show(messages.get("error.not-sold"));
                 continue;
             }
-            run.sell(ware, log);
+            int quantity = quantity(run.owned(ware));
+            if (quantity == BACK) {
+                continue;
+            }
+            run.sell(ware, quantity, log);
         }
+    }
+
+    private int quantity(int max) {
+        if (max == 1) {
+            return 1;
+        }
+        terminal.show(messages.get("shop.how-many", max));
+        return read(BACK, max);
     }
 
     private Optional<Refusal> refusal(Run run, Ware ware) {
