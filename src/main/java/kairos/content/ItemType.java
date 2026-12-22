@@ -70,7 +70,11 @@ public enum ItemType {
         return dailyStock;
     }
 
+    public int room(Bag bag) {
+        return item.effect() instanceof Blast ? Math.max(STONE_LIMIT - bag.count(item), 0) : Integer.MAX_VALUE;
+    }
+
     public boolean fitsIn(Bag bag) {
-        return !(item.effect() instanceof Blast) || bag.count(item) < STONE_LIMIT;
+        return room(bag) > 0;
     }
 }

@@ -49,8 +49,10 @@ class ItemTypeTest {
     void onlyTwoOfEachStoneFitInTheBag() {
         Bag bag = Bag.empty().add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
         assertTrue(ItemType.SMALL_LIGHTNING_STONE.fitsIn(bag));
+        assertEquals(1, ItemType.SMALL_LIGHTNING_STONE.room(bag));
         bag.add(ItemType.SMALL_LIGHTNING_STONE.item(), 1);
         assertFalse(ItemType.SMALL_LIGHTNING_STONE.fitsIn(bag));
+        assertEquals(0, ItemType.SMALL_LIGHTNING_STONE.room(bag));
         assertTrue(ItemType.SMALL_FIRE_STONE.fitsIn(bag));
         bag.add(ItemType.SMALL_HEALTH_POTION.item(), 20);
         assertTrue(ItemType.SMALL_HEALTH_POTION.fitsIn(bag));
