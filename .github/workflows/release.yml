@@ -19,7 +19,12 @@ jobs:
           cache: maven
       - run: ./mvnw -B -ntp verify
       - run: printf '1\n0\n' | java -jar target/kairos-rpg.jar
-      - run: gh release create "$GITHUB_REF_NAME" target/kairos-rpg.jar --draft --title "Kairos RPG $GITHUB_REF_NAME" --generate-notes
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" target/kairos-rpg.jar --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" target/kairos-rpg.jar --draft --title "Kairos RPG $GITHUB_REF_NAME" --generate-notes
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
