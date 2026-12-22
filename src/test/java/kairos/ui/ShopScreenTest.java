@@ -64,8 +64,8 @@ class ShopScreenTest {
         run.hero().earn(500);
         open(run, "1\n18\n0\n0\n");
         String text = text();
-        assertTrue(text.contains("16 - Cajado Ruim (+1 de magia, +1 de ataque): 30 de ouro, resta 1"));
-        assertTrue(text.contains("18 - Cajado Bom (+6 de magia, +1 de ataque): 220 de ouro, resta 1 [nível 5]"));
+        assertTrue(text.contains("16 - Cajado de Aprendiz (+1 de magia, +1 de ataque): 30 de ouro, resta 1"));
+        assertTrue(text.contains("18 - Cajado de Mestre (+6 de magia, +1 de ataque): 220 de ouro, resta 1 [nível 5]"));
         assertTrue(text.contains(MESSAGES.get("error.level", 5)));
         assertEquals(List.of(), events);
     }
@@ -78,7 +78,7 @@ class ShopScreenTest {
         open(run, "2\n2\n0\n0\n");
         String text = text();
         assertTrue(text.contains("Vender | Ouro 50"));
-        assertTrue(text.contains("2 - Adaga Média x1: 45 de ouro"));
+        assertTrue(text.contains("2 - Adaga de Ferro x1: 45 de ouro"));
         assertEquals(List.of(new GameEvent.Sold(new Ware.Gear(dagger), 45)), events);
         assertEquals(95, run.hero().gold());
     }
@@ -89,7 +89,7 @@ class ShopScreenTest {
         run.hero().store(new Weapon(WeaponFamily.MACE, Tier.GREAT));
         open(run, "2\n2\n0\n0\n");
         String text = text();
-        assertTrue(text.contains("2 - Maça Ótima x1 [a loja não compra]"));
+        assertTrue(text.contains("2 - Maça de Adamante x1 [a loja não compra]"));
         assertTrue(text.contains(MESSAGES.get("error.not-sold")));
         assertEquals(List.of(), events);
     }

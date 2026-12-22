@@ -43,11 +43,11 @@ class DungeonScreenTest {
         Run run = run(Heroes.champion(), ATTACK);
         explore(run, "0\n0\n0\n1\n");
         String text = text();
-        assertTrue(text.contains("Você entra na Masmorra 1.\n\nEncontro 1 de 3\n"));
+        assertTrue(text.contains("Você entra na Cripta de Geryon.\n\nEncontro 1 de 3\n"));
         assertTrue(text.contains("Dia 1 de 15 | Guerreiro nível 8 (XP 22/190) | Vida 210/210 | Ouro 86 | Encontros vencidos 1/3\n"
                 + "1 - Seguir para o encontro 2\n2 - Inventário\n0 - Sair da masmorra\n"));
         assertEquals(2, count(text, "Sair agora encerra o dia sem a luta contra o chefe. Sair mesmo assim?"));
-        assertTrue(text.endsWith("Você sai da Masmorra 1.\n"));
+        assertTrue(text.endsWith("Você sai da Cripta de Geryon.\n"));
         assertFalse(text.contains("Encontro 2 de 3"));
         assertEquals(0, run.actionsLeft());
         assertFalse(run.over());
@@ -61,9 +61,9 @@ class DungeonScreenTest {
         assertTrue(text.contains("Encontro 3 de 3"));
         assertTrue(text.contains("Encontros vencidos 3/3\n1 - Seguir para o chefe\n"));
         assertTrue(text.contains("\nSala do chefe\n"));
-        assertTrue(text.endsWith("=== Você venceu! ===\nVocê derrotou o Chefe 1 no dia 1, no nível 9.\n"
+        assertTrue(text.endsWith("=== Você venceu! ===\nVocê derrotou Orthros no dia 1, no nível 9.\n"
                 + "Por enquanto, a aventura termina aqui. Obrigado por jogar!\n"));
-        assertFalse(text.contains("Você sai da Masmorra 1."));
+        assertFalse(text.contains("Você sai da Cripta de Geryon."));
         assertTrue(run.won());
     }
 
@@ -72,9 +72,9 @@ class DungeonScreenTest {
         Run run = run(Heroes.champion(), ATTACK);
         explore(run, "2\n0\n0\n1\n");
         String text = text();
-        assertTrue(text.contains("Equipado: Espada Ótima (+15 de ataque) e Armadura Ótima (+14 de defesa)"));
+        assertTrue(text.contains("Equipado: Espada de Adamante (+15 de ataque) e Couraça de Adamante (+14 de defesa)"));
         assertEquals(2, count(text, "0 - Sair da masmorra"));
-        assertTrue(text.endsWith("Você sai da Masmorra 1.\n"));
+        assertTrue(text.endsWith("Você sai da Cripta de Geryon.\n"));
     }
 
     @Test
@@ -110,7 +110,7 @@ class DungeonScreenTest {
         toLastDay(run);
         explore(run, "");
         assertTrue(text().endsWith("\n" + MESSAGES.get("game.time-up-title") + "\n"
-                + MESSAGES.get("game.time-up", "Chefe 1", 15, 1) + "\n"));
+                + MESSAGES.get("game.time-up", "Orthros", 15, 1) + "\n"));
         assertTrue(run.timeUp());
     }
 

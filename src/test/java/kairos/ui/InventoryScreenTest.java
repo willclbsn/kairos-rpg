@@ -41,10 +41,10 @@ class InventoryScreenTest {
         run.hero().store(new Armor(Tier.AVERAGE));
         open(run, "2\n0\n");
         String text = text();
-        assertTrue(text.contains("Equipado: Espada Ruim (+3 de ataque) e Armadura Ruim (+2 de defesa)"));
-        assertTrue(text.contains("Equipamentos guardados\n2 - Armadura Média x1: +5 de defesa"));
-        assertTrue(text.contains("Equipado: Espada Ruim (+3 de ataque) e Armadura Média (+5 de defesa)"));
-        assertTrue(text.contains("2 - Armadura Ruim x1: +2 de defesa"));
+        assertTrue(text.contains("Equipado: Espada de Bronze (+3 de ataque) e Gibão de Couro (+2 de defesa)"));
+        assertTrue(text.contains("Equipamentos guardados\n2 - Cota de Malha x1: +5 de defesa"));
+        assertTrue(text.contains("Equipado: Espada de Bronze (+3 de ataque) e Cota de Malha (+5 de defesa)"));
+        assertTrue(text.contains("2 - Gibão de Couro x1: +2 de defesa"));
         assertEquals(List.of(new GameEvent.Equipped(new Armor(Tier.AVERAGE))), events);
     }
 
@@ -56,7 +56,7 @@ class InventoryScreenTest {
         run.hero().store(dagger);
         open(run, "2\n0\n");
         String text = text();
-        assertTrue(text.contains("2 - Adaga Média x2: +4 de ataque, +10% de crítico [outra classe]"));
+        assertTrue(text.contains("2 - Adaga de Ferro x2: +4 de ataque, +10% de crítico [outra classe]"));
         assertTrue(text.contains(MESSAGES.get("error.wrong-weapon")));
         assertEquals(List.of(), events);
     }
@@ -66,7 +66,7 @@ class InventoryScreenTest {
         open(run(CharacterClass.MAGE), "0\n");
         String text = text();
         assertTrue(text.contains("Vida 50/50 | Mana 46/46 | Ouro 50"));
-        assertTrue(text.contains("Equipado: Cajado Ruim (+1 de magia, +1 de ataque) e Armadura Ruim (+2 de defesa)"));
+        assertTrue(text.contains("Equipado: Cajado de Aprendiz (+1 de magia, +1 de ataque) e Gibão de Couro (+2 de defesa)"));
     }
 
     @Test

@@ -134,7 +134,7 @@ class BattleScreenTest {
         warrior.gainTp(30);
         Action action = screen("2\n1\n").choose(warrior, party(warrior, Bag.empty()), EnemyType.WOLF.group(3, null));
         assertSame(warrior, assertInstanceOf(Action.UseSkill.class, action).target());
-        assertTrue(text().contains("1 - Habilidade 2: metade do dano até o próximo turno, em você, 30 TP"));
+        assertTrue(text().contains("1 - Postura Defensiva: metade do dano até o próximo turno, em você, 30 TP"));
     }
 
     @Test
